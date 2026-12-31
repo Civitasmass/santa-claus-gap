@@ -10,7 +10,7 @@ Manuscript source, compiled PDF, and standalone zero-float exact rational arithm
 
 - **Explicit Rational Bound (Theorem 1):** For every finite restricted max-min fair allocation (Santa Claus) instance with nonnegative item values, the optimum $T^*$ of the Bansal--Sviridenko configuration LP and the integral optimum $\mathrm{OPT}$ satisfy
   $T^* \le \frac{319}{102}\,\mathrm{OPT} \approx 3.127451\,\mathrm{OPT}$,
-  improving the previous $3.4$ record of Boehmer and Huang (November 2026, `arXiv:2611.15392`) by $139/510 \approx 0.27255$.
+  improving upon both the Lean-verified $13/4 = 3.25$ bound of Tomas Correia (December 2026, `doi:10.5281/zenodo.25384559`) by $25/204 \approx 0.12255$ and the $3.4$ bound of Boehmer and Huang (November 2026, `arXiv:2611.15392`) by $139/510 \approx 0.27255$.
 - **Sharp Algebraic Bound (Corollary 1):** Optimizing the coupled three-phase pricing envelope at terminal packing rate $B = 6/13$ gives
   $T^* \le \left(3 + \frac{\sqrt{2665}-19}{256}\right)\mathrm{OPT} < 3.127437\,\mathrm{OPT}$.
 - **Dynamic-Capacity Terminal Packing (Theorem 2):** On every descendant graph $G$ reached from the terminal stop $G_*$ by legal moves, every feasible packing of pairs ($P$), larger bundles of sizes $3$--$6$ ($Z$), and labelled triangles ($A$) under dynamic capacities satisfies

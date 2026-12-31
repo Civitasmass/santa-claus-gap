@@ -1,4 +1,4 @@
-\begin{thebibliography}{20}
+\begin{thebibliography}{22}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -82,6 +82,22 @@ Siu-Wing Cheng and Yuchen Mao.
 \newblock In \emph{46th International Colloquium on Automata, Languages, and
   Programming (ICALP 2019)}, volume 132 of \emph{LIPIcs}, pages 38:1--38:13.
   Schloss Dagstuhl, 2019.
+
+\bibitem[Correia(2026{\natexlab{a}})]{Correia2026gap}
+Tom\'{a}s Correia.
+\newblock A configuration {LP} integrality gap of $13/4$ for the {S}anta
+  {C}laus problem.
+\newblock Zenodo preprint \url{https://doi.org/10.5281/zenodo.25384559} (v1
+  Dec.~16, v2 Lean~4 verified Dec.~18, 2026); code at
+  \url{https://github.com/Toolbloxindex/solved-problems/tree/main/research/santa-claus-clp-gap-13-4},
+  December 2026{\natexlab{a}}.
+
+\bibitem[Correia(2026{\natexlab{b}})]{Correia2026qptas}
+Tom\'{a}s Correia.
+\newblock A constructive $(19/5 + \varepsilon)$-approximation for restricted
+  {S}anta {C}laus in quasi-polynomial time and exact barriers.
+\newblock Zenodo preprint \url{https://doi.org/10.5281/zenodo.25404285},
+  December 2026{\natexlab{b}}.
 
 \bibitem[Davies et~al.(2020)Davies, Rothvo{\ss}, and
   Zhang]{DaviesRothvossZhang2020}

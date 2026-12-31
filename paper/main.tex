@@ -62,9 +62,9 @@ We prove that for every finite instance of the restricted max-min fair allocatio
 \[
   3 + \frac{\sqrt{2665}-19}{256} < 3.127437,
 \]
-and in particular at most the explicit rational bound $319/102 \approx 3.127451$. This improves the previous record of $3.4$ due to Boehmer and Huang (November 2026, \texttt{arXiv:2611.15392}) by $139/510 \approx 0.27255$.
+and in particular at most the explicit rational bound $319/102 \approx 3.127451$. This improves upon both the Lean-verified bound of $13/4 = 3.25$ due to Correia (December 2026, \texttt{doi:10.5281/zenodo.25384559}) by more than $0.12256$ (at least $25/204 \approx 0.12255$ for $319/102$) and the bound of $3.4$ due to Boehmer and Huang (November 2026, \texttt{arXiv:2611.15392}) by $139/510 \approx 0.27255$.
 
-Our proof develops two main innovations within the topological independent-transversal framework of Haxell--Szab\'{o} and Boehmer--Huang. First, we establish a dynamic-capacity terminal packing theorem at rate $B = 6/13$, proving $B(P + Z + 2A) \le \eta(G)$ via the spectral homology bound of Aharoni, Berger, and Meshulam. In the accompanying incidence-rank argument, we assign distinct all-tight bipartite trees simultaneously to \emph{all} positive triangles and \emph{all} positive larger-bundle columns, pool the three incidences of every triangle, and split the surplus of each auxiliary tree assigned to a triple across at most two nonunit triangle roots. Second, we introduce a three-phase pricing scheme that charges above half value on small items during the first phase; structural exclusion is then needed only for residual configurations containing a triangle, while the middle phase controls triangle-free residuals. All algebraic inequalities and finite case splits are independently checked in exact rational arithmetic, and the manuscript includes self-contained augmented simplicial chain-homology proofs of the three underlying topological tools as well as an analysis of the Fano-plane numerical barrier at $B=6/13$.
+Our proof operates within the topological independent-transversal framework of Haxell--Szab\'{o} and Boehmer--Huang and combines two main components. First, as our primary structural innovation breaking past the $13/4$ pricing barrier, we establish a dynamic-capacity terminal packing theorem at rate $B = 6/13$, proving $B(P + Z + 2A) \le \eta(G)$ via the spectral homology bound of Aharoni, Berger, and Meshulam. In the accompanying incidence-rank argument, we assign distinct all-tight bipartite trees simultaneously to \emph{all} positive triangles and \emph{all} positive larger-bundle columns, pool the three incidences of every triangle, and split the surplus of each auxiliary tree assigned to a triple across at most two nonunit triangle roots. Second, we pair this terminal packing theorem with a three-phase pricing scheme that charges above half value on small items during the first phase (a multi-phase above-half pricing idea also used independently by Correia to reach $13/4$ via a Cartesian product lemma for residual bundles); here structural exclusion is needed only for residual configurations containing a triangle, while the middle phase controls triangle-free residuals. All algebraic inequalities and finite case splits are independently checked in exact rational arithmetic, and the manuscript includes self-contained augmented simplicial chain-homology proofs of the three underlying topological tools as well as an analysis of the Fano-plane numerical barrier at $B=6/13$.
 \end{abstract}
 
 % ============================================================================
@@ -111,12 +111,14 @@ where $3 + \frac{\sqrt{2665}-19}{256} = 3.127436085924\ldots < 3.127437$.
 
 Following Bansal and Sviridenko's $O(\log\log|P|/\log\log\log|P|)$ bound~\cite{BansalSviridenko2006}, Feige~\cite{Feige2008} proved the first constant integrality gap using the Lov\'{a}sz Local Lemma (made constructive in polynomial time by Haeupler, Saha, and Srinivasan~\cite{HaeuplerSahaSrinivasan2011}). Asadpour, Feige, and Saberi~\cite{AsadpourFeigeSaberi2012} lowered the gap to $4$ via Haxell's hypergraph matching criterion~\cite{Haxell1995}; Pol\'{a}\v{c}ek and Svensson~\cite{PolacekSvensson2015} gave a quasi-polynomial local search achieving ratio $4+\varepsilon$, and a sequence of combinatorial refinements~\cite{AnnamalaiKalaitzisSvensson2017,ChengMao2018ICALP,DaviesRothvossZhang2020,ChengMao2019} culminated in a polynomial-time $(4+\varepsilon)$-approximation and non-constructive integrality gap bounds of $3.833$~\cite{JansenRohwedder2020,ChengMao2018arXiv} and $3.808$~\cite{ChengMao2019}.
 
-A conceptual breakthrough came from Haxell and Szab\'{o}~\cite{HaxellSzabo2025}, who replaced combinatorial augmenting trees with the homological connectivity parameter $\eta(G)$ of the independence complex, using Aharoni's independent-transversal criterion~\cite{AharoniHaxell2000,AharoniBergerMeshulam2005} and Meshulam's deletion-or-explosion theorem~\cite{Meshulam2003} to reach $3.534$. Recently, Boehmer and Huang~\cite{BoehmerHuang2026} observed that explosions become progressively more expensive and halted the process early, bounding the residual parameter $\eta(H^*)$ via the spectral theorem of Aharoni, Berger, and Meshulam~\cite{AharoniBergerMeshulam2005} to obtain $3.4$ with a cleaner two-snapshot proof. Table~\ref{tab:history} summarizes the progression; on the lower-bound side, Chan, Tang, and Wu~\cite{ChanTangWu2018} showed that the integrality gap of $\CLP$ is at least $2$.
+A conceptual breakthrough came from Haxell and Szab\'{o}~\cite{HaxellSzabo2025}, who replaced combinatorial augmenting trees with the homological connectivity parameter $\eta(G)$ of the independence complex, using Aharoni's independent-transversal criterion~\cite{AharoniHaxell2000,AharoniBergerMeshulam2005} and Meshulam's deletion-or-explosion theorem~\cite{Meshulam2003} to reach $3.534$. Boehmer and Huang~\cite{BoehmerHuang2026} observed that explosions become progressively more expensive and halted the process early, bounding the residual parameter $\eta(H^*)$ via the spectral theorem of Aharoni, Berger, and Meshulam~\cite{AharoniBergerMeshulam2005} to obtain $3.4$ with a cleaner two-snapshot proof. Shortly thereafter, Correia~\cite{Correia2026gap} lowered the integrality gap to $13/4 = 3.25$ (with a complete Lean~4 formalization) by combining two initial discounted elevated pricing phases and above-half charging on small items with a Cartesian product characterization of minimal residual bundles of value in $[1,2]$ and a self-contained weighted Hodge-Laplacian proof of the ABM incidence bound, while certifying via an explicit Farkas dual that $13/4$ is optimal within that six-row pricing template (see also~\cite{Correia2026qptas} for a constructive $(19/5+\varepsilon)$ quasi-polynomial approximation).
+
+Our proof shares the three-phase above-half pricing viewpoint with~\cite{Correia2026gap} (as well as the self-contained homological treatment of the ABM bound), but takes a different terminal route that surpasses the $13/4$ Farkas barrier by more than $0.12256$: instead of the Cartesian product characterization at a fixed terminal fractional cover, we maintain dynamic item capacities across pairs, larger bundles, and labelled triangles, prove the sharp terminal packing bound $\frac{6}{13}(P+Z+2A) \le \eta(G)$ via simultaneous tree assignment and auxiliary-tree surplus splitting, and couple it to a three-phase envelope tailored to triangle-containing versus triangle-free residuals. Table~\ref{tab:history} summarizes the progression; on the lower-bound side, Chan, Tang, and Wu~\cite{ChanTangWu2018} showed that the integrality gap of $\CLP$ is at least $2$.
 
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \caption{Progression of upper bounds on the configuration-LP integrality gap for restricted max-min fair allocation (Santa Claus).}\label{tab:history}
 \begin{tabular}{@{}lcl@{}}
 \toprule
@@ -128,19 +130,21 @@ Asadpour--Feige--Saberi~\cite{AsadpourFeigeSaberi2012} & $4$ & Hypergraph matchi
 Annamalai--Kalaitzis--Svensson~\cite{AnnamalaiKalaitzisSvensson2017} & $12.33$ & Constructive (poly-time) \\
 Cheng--Mao~\cite{ChengMao2018ICALP}; Davies et al.~\cite{DaviesRothvossZhang2020} & $6$ & Constructive (poly-time) \\
 Cheng--Mao~\cite{ChengMao2019} & $4$ & Constructive (poly-time) \\
+Correia~\cite{Correia2026qptas} & $19/5 = 3.8$ & Constructive (quasi-poly-time) \\
 Jansen--Rohwedder~\cite{JansenRohwedder2020}; Cheng--Mao~\cite{ChengMao2018arXiv} & $3.833$ & Augmenting trees (existential) \\
 Cheng--Mao~\cite{ChengMao2019} & $3.808$ & Augmenting trees (existential) \\
 Haxell--Szab\'{o}~\cite{HaxellSzabo2025} & $3.534$ & Topological ($\eta$, 4 snapshots) \\
 Boehmer--Huang~\cite{BoehmerHuang2026} & $3.4$ & Early-stop $\eta$ + ABM (2 snapshots) \\
-\textbf{This paper (Thm.~\ref{thm:main}, Cor.~\ref{cor:radical})} & $\mathbf{319/102 \approx 3.12745}$ & \textbf{Joint trees + 3-phase pricing} \\
-& $\mathbf{(3{+}\frac{\sqrt{2665}-19}{256}\approx 3.12744)}$ & \textbf{(existential)} \\
+Correia~\cite{Correia2026gap} & $13/4 = 3.25$ & 3-phase + product lemma (Lean~4) \\
+\textbf{This paper (Thm.~\ref{thm:main}, Cor.~\ref{cor:radical})} & $\mathbf{319/102 \approx 3.12745}$ & \textbf{Dynamic $6/13$ + joint trees} \\
+& $\mathbf{(3{+}\frac{\sqrt{2665}-19}{256}\approx 3.12744)}$ & \textbf{+ 3-phase pricing (existential)} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Overview of techniques and organization}
 
-Our improvement from $3.4$ to $319/102 \approx 3.12745$ rests on two structural advances that reinforce each other.
+Our improvement from $13/4 = 3.25$ (and $3.4$) to $319/102 \approx 3.12745$ rests on two structural components that reinforce each other.
 
 \paragraph{1. Dynamic-capacity terminal packing at rate $B=6/13$ via joint tree assignment.}
 Rather than charging the terminal graph $G_*$ by a fractional vertex cover of an auxiliary pair graph, we formulate an exact fractional packing LP over all current labelled pairs ($P$), larger bundles of sizes $3$ through $6$ ($Z$), and labelled triangles ($A$, given weight $2$ in the objective), with \emph{dynamic} item capacities $c_i$ equal to the scaled item value when $i$ lies in a surviving larger bundle and $1$ otherwise (unit items). Because legal deletions and explosions can only delete larger vertices, capacities are monotonically nondecreasing along every reduction path. We prove by induction on $|V(G)|$ that $B(P+Z+2A) \le \eta(G)$ at rate $B = 6/13$ (Theorem~\ref{thm:packing}).
@@ -998,7 +1002,7 @@ Three natural questions remain open:
 \begin{enumerate}
   \item \emph{Breaking the $B = 6/13$ barrier:} Can an analysis of three- or multi-triangle neighborhoods in $G_*$ rule out Fano-like local configurations of weight-$1/3$ triangles, pushing $B$ above $6/13$ and bringing the configuration-LP integrality gap below $3$?
   \item \emph{Closing the gap toward $2$:} The best known lower bound on the configuration-LP integrality gap for restricted max-min fair allocation remains $2$~\cite{ChanTangWu2018}. Narrowing the interval $[2,\, 3.12744]$ from either side remains a major challenge.
-  \item \emph{Constructive algorithms:} As in Haxell--Szab\'{o}~\cite{HaxellSzabo2025} and Boehmer--Huang~\cite{BoehmerHuang2026}, our proof relies on the non-constructive topological transversal theorem (Proposition~\ref{prop:topo}(1)). Turning topological integrality-gap proofs into polynomial-time rounding algorithms achieving ratio below $4$ remains wide open.
+  \item \emph{Constructive algorithms:} As in Haxell--Szab\'{o}~\cite{HaxellSzabo2025}, Boehmer--Huang~\cite{BoehmerHuang2026}, and Correia~\cite{Correia2026gap}, our proof relies on the non-constructive topological transversal theorem (Proposition~\ref{prop:topo}(1)). Turning topological integrality-gap proofs into polynomial-time rounding algorithms achieving ratio below $4$ (beyond the quasi-polynomial $19/5+\varepsilon$ bound of~\cite{Correia2026qptas}) remains wide open.
 \end{enumerate}
 
 \bibliographystyle{plainnat}
