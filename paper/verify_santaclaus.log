@@ -1,7 +1,5 @@
-CHECK 1 PASS: Prices, radical barrier, and stop inequalities
-CHECK 2 PASS: Spoke batches, ABM Gram bounds, and tree potentials
-CHECK 3 PASS: Local/K4 packings (40/3 > 13), 529 row checks, Fano barrier
-CHECK 4 PASS: 480 dynamic LP batch updates (464 capacity rises), 30 tree-rank systems
-CHECK 5 PASS: Augmented homology, Laplacian, and ABM on 76 graphs + C5
-SUMMARY: R = 319/102, B = 6/13, gain over 17/5 = 139/510, three-step slack = 1/663
+Fixed B=6/13: 3.124345956570 < R < 3.124345956571
+Pricing boundary at 3+1/10: old B=8/17, new B=1145/2436
+Pricing boundary at 3+1/20: old B=229/471, new B=8590/17671
+PASS: Q(sqrt(205)), stops, receipts, local LP, batches, trees, ABM, homology, barriers
 PASS

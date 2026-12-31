@@ -1,0 +1,6 @@
+.lake/
+__pycache__/
+*.aux
+*.log
+*.out
+!paper/verify_santaclaus.log

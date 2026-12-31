@@ -10,7 +10,7 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
-  pdftitle={A Configuration-LP Integrality Gap Below 3.13 for Restricted Max-Min Fair Allocation},
+  pdftitle={A Formally Verified Configuration-LP Integrality Gap Below 3.125 for Restricted Max-Min Fair Allocation},
   pdfauthor={Jing Qian}
 }
 
@@ -48,9 +48,9 @@
 \setlength{\bibsep}{2pt plus 0.5pt}
 \raggedbottom
 
-\title{\LARGE A Configuration-LP Integrality Gap Below 3.13\\
-for Restricted Max-Min Fair Allocation}
-\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. 2020 Mathematics Subject Classification: Primary 90C27, 68W25; Secondary 05C65, 55U10. Companion exact-arithmetic verification script \texttt{verify\_santaclaus.py} is distributed alongside this manuscript.}\\
+\title{\LARGE A Formally Verified Configuration-LP Integrality Gap\\
+Below 3.125 for Restricted Max-Min Fair Allocation}
+\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. 2020 Mathematics Subject Classification: Primary 90C27, 68W25; Secondary 05C65, 55U10. Companion Lean~4 formalization (\texttt{lean4/}, Lean~4.36.0 + Mathlib, 10{,}306 lines, zero \texttt{sorry}) and exact-arithmetic verifier \texttt{verify\_santaclaus.py} are distributed alongside this manuscript.}\\
 \normalsize Independent Researcher}
 \date{December 31, 2026}
 
@@ -60,11 +60,13 @@ for Restricted Max-Min Fair Allocation}
 \begin{abstract}
 We prove that for every finite instance of the restricted max-min fair allocation problem (the Santa Claus problem) with nonnegative item values, the integrality gap of the Bansal--Sviridenko configuration linear program is at most
 \[
-  3 + \frac{\sqrt{2665}-19}{256} < 3.127437,
+  3 + \frac{5\sqrt{205}-41}{246} < 3.124346,
 \]
-and in particular at most the explicit rational bound $319/102 \approx 3.127451$. This improves upon both the Lean-verified bound of $13/4 = 3.25$ due to Correia (December 2026, \texttt{doi:10.5281/zenodo.25384559}) by more than $0.12256$ (at least $25/204 \approx 0.12255$ for $319/102$) and the bound of $3.4$ due to Boehmer and Huang (November 2026, \texttt{arXiv:2611.15392}) by $139/510 \approx 0.27255$.
+and in particular at most the explicit rational bounds $3124346/1000000$ and $25/8 = 3.125$. This improves upon Correia's Lean-verified bound of $13/4 = 3.25$ (December 2026, \texttt{doi:10.5281/zenodo.25384559}) by more than $0.12565$, Boehmer and Huang's $3.4$ (November 2026, \texttt{arXiv:2611.15392}) by more than $0.27565$, and our earlier three-phase bound $3 + (\sqrt{2665}-19)/256 \approx 3.127436$ (versions 1--2) by more than $0.00309$.
 
-Our proof operates within the topological independent-transversal framework of Haxell--Szab\'{o} and Boehmer--Huang and combines two main components. First, as our primary structural innovation breaking past the $13/4$ pricing barrier, we establish a dynamic-capacity terminal packing theorem at rate $B = 6/13$, proving $B(P + Z + 2A) \le \eta(G)$ via the spectral homology bound of Aharoni, Berger, and Meshulam. In the accompanying incidence-rank argument, we assign distinct all-tight bipartite trees simultaneously to \emph{all} positive triangles and \emph{all} positive larger-bundle columns, pool the three incidences of every triangle, and split the surplus of each auxiliary tree assigned to a triple across at most two nonunit triangle roots. Second, we pair this terminal packing theorem with a three-phase pricing scheme that charges above half value on small items during the first phase (a multi-phase above-half pricing idea also used independently by Correia to reach $13/4$ via a Cartesian product lemma for residual bundles); here structural exclusion is needed only for residual configurations containing a triangle, while the middle phase controls triangle-free residuals. All algebraic inequalities and finite case splits are independently checked in exact rational arithmetic, and the manuscript includes self-contained augmented simplicial chain-homology proofs of the three underlying topological tools as well as an analysis of the Fano-plane numerical barrier at $B=6/13$.
+Within the topological independent-transversal framework of Haxell--Szab\'{o} and Boehmer--Huang, we combine two main ingredients. First, we establish a dynamic-capacity terminal packing theorem at rate $B = 6/13$, proving $B(P + Z + 2A) \le \eta(G)$ via the spectral homology bound of Aharoni, Berger, and Meshulam, assigning distinct all-tight bipartite trees simultaneously to all positive triangles and all positive larger-bundle columns, pooling triangle incidences, and splitting each auxiliary-tree surplus across at most two nonunit triangle roots. Second, at the same terminal rate $B = 6/13$, we introduce a multi-phase pricing architecture: a first elevated price $g$ with a targeted discount near $7/8$ removing the nine-item bottleneck, a second elevated price $h$ controlling large triangle-free residuals, and a finite linear schedule $p_t(u) = 13u/(2+t)$ indexed by residual subset sums lowering the first-phase cap $H$ to $13/(2+d)$.
+
+The entire proof---from bare definitions and augmented simplicial chain homology through all combinatorial and pricing arguments---is machine-checked end-to-end in Lean~4.36.0 with Mathlib ($10{,}306$ lines; zero \texttt{sorry}, \texttt{admit}, \texttt{axiom}, or \texttt{native\_decide}; \texttt{leanchecker}-replayed; axioms \texttt{[propext, Classical.choice, Quot.sound]} only). We also provide a zero-float exact Python verifier and analyze multi-triangle obstructions above $B=6/13$, proving that the seven-line Fano packing pays even at $B=1/2$, the $15$-point circulant $\{0,1,4\}\bmod 15$ pays up to $B=9/19$, and girth-$\ge 12$ three-regular linear triple systems pay up to $B=15/32$.
 \end{abstract}
 
 % ============================================================================
@@ -87,25 +89,27 @@ Let $T^*$ be the supremum (attained as a maximum for finite nonempty $P$) of $T 
 
 \subsection{Main results}
 
-Our main result establishes an integrality gap upper bound below $3.13$ for the configuration LP.
+Our main result establishes a formally verified integrality gap upper bound strictly below $25/8 = 3.125$ for the configuration LP.
 
 \begin{theorem}[Main Theorem]\label{thm:main}
 For every finite restricted max-min fair allocation instance with nonnegative item values, the optimum $T^*$ of the configuration LP~\eqref{eq:clp} and the integral optimum $\OPT$ satisfy
 \[
-  T^* \le \frac{319}{102}\,\OPT,
+  T^* \le \left(3 + \frac{5\sqrt{205}-41}{246}\right)\OPT,
 \]
-where $\frac{319}{102} = 3 + \frac{13}{102} = 3.12745098\ldots$.
+where $3 + \frac{5\sqrt{205}-41}{246} \in (3.124345956570,\, 3.124345956571) < 3.124346$.
 \end{theorem}
 
-The explicit rational bound $R = 319/102$ keeps every intermediate arithmetic step exact over small rationals and leaves a strictly positive slack of $1/663$ in the single tightest pricing inequality. Optimizing the same coupled parameter envelope yields the following slightly sharper algebraic bound.
-
-\begin{corollary}[Sharp Algebraic Bound]\label{cor:radical}
+\begin{corollary}[Explicit Rational Bounds]\label{cor:radical}
 For every finite restricted max-min fair allocation instance with nonnegative item values,
 \[
-  T^* \le \left(3 + \frac{\sqrt{2665}-19}{256}\right)\OPT,
+  T^* \le \frac{3124346}{1000000}\,\OPT,
+  \qquad\text{and in particular}\qquad
+  T^* \le \frac{25}{8}\,\OPT = 3.125\,\OPT
 \]
-where $3 + \frac{\sqrt{2665}-19}{256} = 3.127436085924\ldots < 3.127437$.
+(subsuming the earlier rational bound $319/102 \approx 3.127451$).
 \end{corollary}
+
+Theorem~\ref{thm:main} and Corollary~\ref{cor:radical} are formally verified end-to-end in Lean~4.36.0 (see Section~\ref{sec:lean} for the five exported theorems in \texttt{SantaClausGap.MainTheorem}).
 
 \subsection{Relation to prior work}
 
@@ -113,7 +117,7 @@ Following Bansal and Sviridenko's $O(\log\log|P|/\log\log\log|P|)$ bound~\cite{B
 
 A conceptual breakthrough came from Haxell and Szab\'{o}~\cite{HaxellSzabo2025}, who replaced combinatorial augmenting trees with the homological connectivity parameter $\eta(G)$ of the independence complex, using Aharoni's independent-transversal criterion~\cite{AharoniHaxell2000,AharoniBergerMeshulam2005} and Meshulam's deletion-or-explosion theorem~\cite{Meshulam2003} to reach $3.534$. Boehmer and Huang~\cite{BoehmerHuang2026} observed that explosions become progressively more expensive and halted the process early, bounding the residual parameter $\eta(H^*)$ via the spectral theorem of Aharoni, Berger, and Meshulam~\cite{AharoniBergerMeshulam2005} to obtain $3.4$ with a cleaner two-snapshot proof. Shortly thereafter, Correia~\cite{Correia2026gap} lowered the integrality gap to $13/4 = 3.25$ (with a complete Lean~4 formalization) by combining two initial discounted elevated pricing phases and above-half charging on small items with a Cartesian product characterization of minimal residual bundles of value in $[1,2]$ and a self-contained weighted Hodge-Laplacian proof of the ABM incidence bound, while certifying via an explicit Farkas dual that $13/4$ is optimal within that six-row pricing template (see also~\cite{Correia2026qptas} for a constructive $(19/5+\varepsilon)$ quasi-polynomial approximation).
 
-Our proof shares the three-phase above-half pricing viewpoint with~\cite{Correia2026gap} (as well as the self-contained homological treatment of the ABM bound), but takes a different terminal route that surpasses the $13/4$ Farkas barrier by more than $0.12256$: instead of the Cartesian product characterization at a fixed terminal fractional cover, we maintain dynamic item capacities across pairs, larger bundles, and labelled triangles, prove the sharp terminal packing bound $\frac{6}{13}(P+Z+2A) \le \eta(G)$ via simultaneous tree assignment and auxiliary-tree surplus splitting, and couple it to a three-phase envelope tailored to triangle-containing versus triangle-free residuals. Table~\ref{tab:history} summarizes the progression; on the lower-bound side, Chan, Tang, and Wu~\cite{ChanTangWu2018} showed that the integrality gap of $\CLP$ is at least $2$.
+Our proof shares the multi-phase above-half pricing viewpoint with~\cite{Correia2026gap} (as well as the self-contained homological treatment of the ABM bound and full Lean~4 formal verification), but takes a different terminal and pricing route that surpasses the $13/4$ Farkas barrier by more than $0.12565$: instead of the Cartesian product characterization at a fixed terminal fractional cover, we maintain dynamic item capacities across pairs, larger bundles, and labelled triangles, prove the sharp terminal packing bound $\frac{6}{13}(P+Z+2A) \le \eta(G)$ via simultaneous tree assignment and auxiliary-tree surplus splitting, and couple it to a multi-phase pricing architecture featuring two elevated prices, a targeted discount near $7/8$, and a finite linear schedule indexed by residual subset sums. Table~\ref{tab:history} summarizes the progression; on the lower-bound side, Chan, Tang, and Wu~\cite{ChanTangWu2018} showed that the integrality gap of $\CLP$ is at least $2$.
 
 \begin{table}[t]
 \centering
@@ -136,31 +140,31 @@ Cheng--Mao~\cite{ChengMao2019} & $3.808$ & Augmenting trees (existential) \\
 Haxell--Szab\'{o}~\cite{HaxellSzabo2025} & $3.534$ & Topological ($\eta$, 4 snapshots) \\
 Boehmer--Huang~\cite{BoehmerHuang2026} & $3.4$ & Early-stop $\eta$ + ABM (2 snapshots) \\
 Correia~\cite{Correia2026gap} & $13/4 = 3.25$ & 3-phase + product lemma (Lean~4) \\
-\textbf{This paper (Thm.~\ref{thm:main}, Cor.~\ref{cor:radical})} & $\mathbf{319/102 \approx 3.12745}$ & \textbf{Dynamic $6/13$ + joint trees} \\
-& $\mathbf{(3{+}\frac{\sqrt{2665}-19}{256}\approx 3.12744)}$ & \textbf{+ 3-phase pricing (existential)} \\
+\textbf{This paper (Thm.~\ref{thm:main}, Cor.~\ref{cor:radical})} & $\mathbf{3{+}\frac{5\sqrt{205}-41}{246} < 3.124346}$ & \textbf{Dynamic $6/13$ + joint trees} \\
+& $\mathbf{(< 25/8 = 3.125)}$ & \textbf{+ multi-phase pricing (Lean~4)} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Overview of techniques and organization}
 
-Our improvement from $13/4 = 3.25$ (and $3.4$) to $319/102 \approx 3.12745$ rests on two structural components that reinforce each other.
+Our improvement from $13/4 = 3.25$ (and $3.127436$ in versions 1--2) to $3 + \frac{5\sqrt{205}-41}{246} < 3.124346$ rests on two structural components that reinforce each other.
 
 \paragraph{1. Dynamic-capacity terminal packing at rate $B=6/13$ via joint tree assignment.}
 Rather than charging the terminal graph $G_*$ by a fractional vertex cover of an auxiliary pair graph, we formulate an exact fractional packing LP over all current labelled pairs ($P$), larger bundles of sizes $3$ through $6$ ($Z$), and labelled triangles ($A$, given weight $2$ in the objective), with \emph{dynamic} item capacities $c_i$ equal to the scaled item value when $i$ lies in a surviving larger bundle and $1$ otherwise (unit items). Because legal deletions and explosions can only delete larger vertices, capacities are monotonically nondecreasing along every reduction path. We prove by induction on $|V(G)|$ that $B(P+Z+2A) \le \eta(G)$ at rate $B = 6/13$ (Theorem~\ref{thm:packing}).
 
 At an extreme optimal packing with no affordable spoke-and-omission batch, we apply the Aharoni--Berger--Meshulam (ABM) bound using an item-incidence Gram matrix. The surplus over $B(P+Z+2A)$ is controlled by restricting positive columns to tight item rows: the orthogonal complement of the positive pair columns is spanned by alternating $\pm 1$ sign vectors on the all-tight bipartite components (which are trees). The key new step (Lemma~\ref{lem:assignment}) is to evaluate \emph{all} positive triangles and \emph{all} positive larger columns \emph{simultaneously} against these sign vectors. Linear independence yields a full-rank projection and hence a simultaneous injection assigning every positive triangle and every positive larger column its own distinct tree. Pooling all three incidences of each triangle with a uniform transfer $C - \frac{3}{2}t_T$ ($C=3/2$) pays every unit-rooted triangle tree, while each positive triple meeting an exceptional triangle splits the surplus of its own auxiliary tree ($1/2 + 3z_v$) equally across at most \emph{two} nonunit triangle roots (Lemma~\ref{lem:aux}), closing every nonunit root including isolated roots of degree zero.
 
-\paragraph{2. Three-phase pricing with aggressive early small-item charging.}
-To convert the terminal packing rate $B=6/13$ (i.e., $6$ units of value per $13$-unit explosion budget) into an integrality gap below $3.13$, we exhaust affordable batches across three consecutive price functions $g, l, f$ (Section~\ref{sec:reduction}). The first price $g(u) = \min\{su, 6u+\delta, H\}$ charges slope $s = 102/13 > 7.84$ on small items, well above the half-value ceiling $13/2$ used by later phases. Crucially, we do \emph{not} need the half-value structural invariants at $g$: we only prove two facts at the first stop $W_0$ (Proposition~\ref{prop:first-stop}), namely that every complete four-set has any three items summing above $13/6$, and that any triangle-containing residual without a complete four-set has value below $3$. Configurations without a triangle at $W_0$ remain triangle-free at the middle stop $W_1$, where the half-value price $l$ ensures residual value below $2$ and provides enough excess over $6u$ to cover the shortfall.
+\paragraph{2. Multi-phase elevated pricing, a $7/8$-band discount, and a finite linear schedule.}
+To extract more than $0.00309$ of additional improvement at the same terminal packing rate $B = 6/13$, we replace the single middle price of versions 1--2 by three new ingredients (Section~\ref{sec:reduction}). First, a finite increasing schedule of linear prices $p_t(u) = 13u/(2+t)$ indexed by $\{0, d, \tau, 1/6\}$ together with all subset residual sums $\nu(S)-1 \in (0, 1/6)$ guarantees that whenever a configuration with two first-phase caps first drops to residual value $\le 1$ at index $t > d$, the step from its predecessor $t'$ removes value at least $t$ at rate $13/(2+t) \ge 13/(2+d)$, lowering the required first-phase cap $H$ from $7 - \frac{13}{2}d$ to $H = 13/(2+d)$. Second, a second elevated price $h(u) = \min\{ku, 6u+L\}$ inserted between $g$ and $p_0$ handles large residual items ($\ge 81/100$) in triangle-free configurations with one first-phase cap. Third, a targeted discount of $\gamma = 9/500$ applied to $g$ on $[431/500, 179/200]$ eliminates the nine-item bottleneck from Case~II of the first stop, shifting the binding boundary to the surviving-triangle Case~I peak $5H + s(1+L/3) = 39$ whose exact positive root is $d = (5\sqrt{205}-41)/246$.
 
 \paragraph{Organization.}
-Section~\ref{sec:reduction} performs the reduction to labelled minimal bundles, states the three topological facts, defines the three-phase prices and covers, and proves the directional-forcing and complete-family lemmas. Section~\ref{sec:stops} analyzes the residual structure at all three stops. Section~\ref{sec:batches} states Theorem~\ref{thm:packing} and establishes the dynamic-capacity batch loss bound, spoke-and-omission procedures, and pair/triangle/exceptional-triangle estimates. Section~\ref{sec:rank} proves Theorem~\ref{thm:packing} via ABM Gram weights, simultaneous tree assignment, branch potentials, auxiliary-tree splitting, and root accounting. Section~\ref{sec:local} constructs the local residual packings $V(S) \ge \nu(S)-1$ for four-set-free sets at $G_*$. Section~\ref{sec:accounting} completes the configuration accounting for Theorem~\ref{thm:main} (including direct feasible weights on complete four-sets) and derives Corollary~\ref{cor:radical} while preserving coupled algebraic identities. Section~\ref{sec:homology} gives complete self-contained augmented simplicial chain-homology proofs of the three topological tools. Finally, Section~\ref{sec:barriers} examines the Fano-plane numerical barrier at $B=6/13$, the sharp nine-item pricing barrier at $d_*=(\sqrt{2665}-19)/256$, and open problems.
+Section~\ref{sec:reduction} performs the reduction to labelled minimal bundles, states the three topological facts, defines the multi-phase prices and finite linear schedule, and proves the directional-forcing and complete-family lemmas. Section~\ref{sec:stops} analyzes the residual structure at the first elevated stop $g$, second elevated stop $h$, linear stops $p_t$, and terminal stop $G_*$. Section~\ref{sec:batches} states Theorem~\ref{thm:packing} and establishes the dynamic-capacity batch loss bound, spoke-and-omission procedures, and pair/triangle/exceptional-triangle estimates. Section~\ref{sec:rank} proves Theorem~\ref{thm:packing} via ABM Gram weights, simultaneous tree assignment, branch potentials, auxiliary-tree splitting, and root accounting. Section~\ref{sec:local} gives a concise nested-set proof of the local residual packing bound $V(S) \ge \nu(S)-1$ for four-set-free sets at $G_*$. Section~\ref{sec:accounting} completes the configuration accounting for Theorem~\ref{thm:main} and Corollary~\ref{cor:radical}. Section~\ref{sec:homology} gives complete self-contained augmented simplicial chain-homology proofs of the three topological tools. Finally, Section~\ref{sec:barriers} documents the complete Lean~4.36.0 formalization, exact pricing sensitivity and barriers, multi-triangle incidence tests above $B=6/13$ (resolving the seven-line Fano obstruction even at $B=1/2$), and open problems.
 
-A standalone pure-Python exact rational verification script \texttt{verify\_santaclaus.py} accompanies this manuscript and independently checks every rational inequality, coupled identity, barrier polynomial, dynamic-capacity LP update, tree-rank witness, and small-graph homology property in zero floating-point arithmetic.
+A complete pure-kernel Lean~4.36.0 formalization (\texttt{lean4/}) and a standalone zero-float exact rational and $\QQ(\sqrt{205})$ Python verification script (\texttt{verify\_santaclaus.py}) accompany this manuscript.
 
 % ============================================================================
-\section{Reduction to labelled bundles and three-phase pricing}\label{sec:reduction}
+\section{Reduction to labelled bundles and multi-phase pricing}\label{sec:reduction}
 % ============================================================================
 
 \subsection{Labelled minimal bundles and topological preliminaries}
@@ -197,30 +201,60 @@ In the normalized configuration-LP solution restricted to $Q$, the total weight 
   \nu(C') \ge R \quad (\forall C').
 \end{equation}
 
-\subsection{Three-phase prices, covers, and elementary moves}\label{sec:prices}
+\subsection{Multi-phase prices, finite linear schedule, and elementary moves}\label{sec:prices}
 
-We measure pricing budgets in units of $1/13$ of an explosion, so that each explosion has budget $13$ and the terminal packing rate is $B = 6/13$ (contributing $6$ price units per unit of packing value). For Theorem~\ref{thm:main}, set the rational parameters
+We measure pricing budgets in units of $1/13$ of an explosion, so that each explosion has budget $J := 13$ and the terminal packing rate is $B = 6/13$ ($e := 1/B - 2 = 1/6$, contributing $6$ price units per unit of packing value). Let $d$ be the unique positive root of $123d^2 + 41d - 7 = 0$, namely
 \begin{equation}\label{eq:params}
-  d = \frac{13}{102}, \quad
-  R = 3 + d = \frac{319}{102}, \quad
-  s = \frac{1}{d} = \frac{102}{13}, \quad
-  \delta = 1 - 6d = \frac{4}{17}, \quad
-  H = 7 - \frac{13}{2}d = \frac{1259}{204},
+  d = \frac{5\sqrt{205}-41}{246}, \qquad R = 3 + d \in (3.124345956570,\, 3.124345956571),
 \end{equation}
-together with $L = 31/5$ and $h = 3d/10 = 13/340$. (In Section~\ref{sec:radical}, we keep $d$ as a free parameter on $[d_*, 13/102]$ with the same formulas for $R, s, \delta, H, h$ to deduce Corollary~\ref{cor:radical}.) On scaled item values $0 \le u < 1$, define three successive price functions:
+and set the coupled pricing parameters
+\begin{equation}\label{eq:coupled-params}
+  s = \frac{1}{d}, \quad
+  \delta = 1 - 6d, \quad
+  H = \frac{13}{2+d}, \quad
+  L = 6 + \delta - H, \quad
+  k = 6 + \frac{L}{d}, \quad
+  K_1 = 6 + L.
+\end{equation}
+These satisfy $(s-6)d = \delta$, $H - 6 + L = \delta$, $(2+d)H = 13$, $6(R-1) = 13 - \delta$, $(k-6)d = L$, and the ordering
+\[
+  0 < d < \frac{1}{6}, \qquad
+  0 < L < \delta < 2L, \qquad
+  6 < H < K_1 < \frac{13}{2} < k < s < 9.
+\]
+Define the raw first elevated price $g_0$ and the second elevated price $h$ on $u \in [0, 1]$ by
+\[
+  g_0(u) := \min\{su,\; 6u + \delta,\; H\},
+  \qquad
+  h(u) := \min\{ku,\; 6u + L\}.
+\]
+To eliminate the nine-item bottleneck near $7/8$, fix the rational discount parameters
+\[
+  u_0 := \frac{431}{500}, \qquad
+  u_1 := \frac{173}{200}, \qquad
+  u_2 := \frac{179}{200}, \qquad
+  \gamma := \frac{9}{500}, \qquad
+  \tau := \frac{53}{400},
+\]
+and define the first elevated price $g(u)$ by replacing $g_0(u)$ on the closed interval $[u_0, u_2]$ with $6\max(u_0, u - \gamma/6) + \delta$ (so $g$ is constant on $[u_0, u_1]$, discounted by $\gamma$ on $[u_1, u_2]$, and jumps up by $\gamma$ immediately past $u_2 < 1 - L/6$). Both $g$ and $h$ are nondecreasing on $[0, 1]$, satisfy $g(u) \le g_0(u)$, and satisfy
+\[
+  g(u) \ge Hu \ge 6u, \qquad h(u) \ge Hu \ge 6u \qquad (\forall u \in [0, 1]),
+\]
+since $\delta - \gamma > L > H - 6$ on the discount band and $2L > \delta$ gives $6u + L - Hu = L - (H-6)u \ge 2L - \delta > 0$.
+
+Following the two elevated prices $g$ and $h$, define the finite index set
+\[
+  T_{\mathrm{sched}} := \Bigl\{0,\; d,\; \tau,\; \frac{1}{6}\Bigr\} \cup \Bigl\{\nu(S) - 1 : S \subseteq I \setminus F,\; 0 < \nu(S) - 1 < \frac{1}{6}\Bigr\},
+\]
+sorted in strictly increasing order $0 = t_0 < t_1 < \cdots < t_m = 1/6$. Because the instance is finite, $T_{\mathrm{sched}}$ is finite (at most $2^{|I|} + 4$ distinct values) and fixed up front for arbitrary real item values. For each $t \in T_{\mathrm{sched}}$, define the linear price
 \begin{equation}\label{eq:prices}
-  \begin{aligned}
-    g(u) &= \min\{su,\; 6u + \delta,\; H\}, \\
-    l(u) &= \min\!\left\{\frac{13}{2}u,\; Lu + h\right\}
-          = \min\!\left\{\frac{13}{2}u,\; \frac{31}{5}u + \frac{3}{10}d\right\}, \\
-    f(u) &= 6u.
-  \end{aligned}
+  p_t(u) := \frac{13u}{2+t}.
 \end{equation}
-Every price function is nondecreasing and satisfies $g(u), l(u), f(u) \ge 6u$. Observe that $l(u)$ and $f(u)$ satisfy the half-value ceiling $l(u), f(u) \le \frac{13}{2}u$, whereas $g(u)$ intentionally exceeds half value on small items (since $s = 102/13 > 13/2$). Each covered item is paid for at most once, at the price active when it enters the cover; nonmonotonicity between successive price functions causes no difficulty. Write $g(S) := \sum_{i\in S} g(i)$ and similarly for $l$ and $f$.
+Denote the first and last linear prices by $\ell := p_0(u) = \frac{13}{2}u$ and $f := p_{1/6}(u) = 6u$. Every linear phase satisfies $6u \le p_t(u) \le \frac{13}{2}u$, and for $t \le d$ we have $p_t(u) \ge Hu$. Each covered item is paid at most once, at the price active when it enters the cumulative cover $W$. Extend every price function additively to item sets.
 
-After clearing the fat cliques, we maintain a current graph and a cumulative set $W$ of covered thin items hitting every thin vertex removed so far. In phase $k \in \{0,1,2\}$ (using prices $g, l, f$ respectively), we repeatedly exhaust all deletable edges and all \emph{affordable batches}: a batch is a finite sequence of legal moves with $q \ge 1$ explosions for which there exists a set of new thin items $U' \subseteq I \setminus (F \cup W)$ such that $W \cup U'$ hits every vertex removed during the batch and the active price of $U'$ is at most $13q$. Upon executing an affordable batch, we add $U'$ to $W$. Note that the union of the exploded endpoints always covers all removed vertices (since any neighbor of an endpoint intersects it), and every move strictly reduces the finite number of vertices or edges, so each phase terminates. Let $W_0 \subseteq W_1 \subseteq W_2$ be the cumulative covers at the three stops, let $G_*$ be the terminal graph at stop $W_2$, and let $N$ be the total number of thin explosions performed across all three phases. Then the total price paid over all items in $W_2$ (each charged at the phase it entered $W$) is at most $13N$.
+After clearing the fat cliques, we maintain a current graph and a cumulative set $W$ of covered thin items hitting every thin vertex removed so far. In each phase (first $g$, then $h$, then $p_{t_0}, p_{t_1}, \ldots, p_{t_m}$ in order), we repeatedly exhaust all deletable edges and all \emph{affordable batches}: a batch is a finite sequence of legal moves with $q \ge 1$ explosions for which there exists a set of new thin items $U' \subseteq I \setminus (F \cup W)$ such that $W \cup U'$ hits every vertex removed during the batch and the active price of $U'$ is at most $13q$. Upon executing an affordable batch, we add $U'$ to $W$. Note that the union of the exploded endpoints always covers all removed vertices, and every move strictly reduces the finite number of vertices or edges, so each phase terminates. Let $W_g \subseteq W_h \subseteq W_{t_0} \subseteq \cdots \subseteq W_{t_m}$ be the cumulative covers at the respective stops (writing $W_\ell := W_{t_0}$ and $W_f := W_{t_m}$), let $G_*$ be the terminal graph at stop $W_f$, and let $N$ be the total number of thin explosions performed across all phases. Then the total price paid over all items in $W_f$ (each charged at its first appearance in $W$) is at most $13N$.
 
-At every stop $W_k$, because $W_k$ hits every removed thin vertex, every original thin vertex \emph{avoiding} $W_k$ is still present in the graph. Furthermore, every surviving edge at a stop is explodable (all deletable edges have been exhausted). We call a two-item bundle $ab$ a \emph{pair}, and a bundle of size at least $3$ a \emph{larger} bundle. A \emph{triangle} on three items $a,b,c$ means all three pair vertices $ab, ac, bc$ bearing the \emph{same} player label; a \emph{complete four-set} means all six pair vertices on four items bearing the same player label. Pairs within the same family share a player label and are therefore mutually nonadjacent.
+At every stop, every original thin vertex \emph{avoiding} the current cover is still present and every surviving edge is explodable. We call a two-item bundle $ab$ a \emph{pair}, and a bundle of size at least $3$ a \emph{larger} bundle. A \emph{triangle} on three items $a,b,c$ means all three pair vertices $ab, ac, bc$ bearing the \emph{same} player label; a \emph{complete four-set} means all six pair vertices on four items bearing the same player label. Pairs within the same family share a player label and are mutually nonadjacent.
 
 For any minimal thin bundle $v$ of size $r \ge 2$, summing the $r$ proper-subset inequalities $\nu(v) - x < 1$ ($x \in v$) gives
 \begin{equation}\label{eq:bundle-val}
@@ -232,16 +266,20 @@ More locally, for any $x \in v$ with $n := r - 1 \ge 2$, summing the $n$ inequal
 \end{equation}
 while for $n=1$ we have $\nu(v-x) < 1$ directly.
 
-At the first price $g$, note that $s < 8$, $\delta < 1/4$, and $6 < H < 25/4$. Every pair costs at most $2H < 13$. Every larger bundle $v$ of size $r \ge 3$ costs at most
+At either elevated price with slope $S_0$, intercept $E$, and maximum $C$---respectively $(s,\delta,H)$ for $g$ and $(k,L,K_1)$ for $h$---every pair costs at most $2C < 13$, every larger bundle $v$ of size $r \ge 3$ costs at most
 \begin{equation}\label{eq:M-bound}
-  g(v) \le M := \frac{39}{4},
+  9 + 3E < 2C < 13
 \end{equation}
-verified using $g(u) \le 6u + 1/4$ and~\eqref{eq:bundle-val} for $r \in \{3,4,5\}$ (giving $39/4, 9, 35/4$) and $g(u) \le 8u$ for $r \ge 6$ (giving $\le 48/5 < 39/4$). At prices $l$ and $f$, every minimal bundle has $\nu(v) < 2$ and hence costs strictly less than $13$ by the half-value ceiling.
+(using $6r/(r-1) + rE$ for $r \in \{3,4,5\}$ and $6S_0/5$ for $r \ge 6$), and for any item $x \ge 1/2$ in a minimal bundle $w$, the private part $w - x$ costs at most $6 + 2E$ (using $C$ for $|w-x|=1$, $6 + 2E$ for $|w-x|=2$, and $3S_0/4 \le 6 + 2E$ for $|w-x| \ge 3$). Write
+\[
+  M := 9 + 3\delta, \qquad V_0 := 6 + 2\delta, \qquad M_h := 9 + 3L.
+\]
+At every linear price $p_t$, every minimal bundle has $\nu(v) < 2$ and hence costs strictly less than $13$ by the half-value ceiling.
 
 We say an edge at a pair $ij$ goes \emph{through $j$} if the other endpoint intersects $ij$ solely at $j$.
 
 \begin{lemma}[Pair neighborhoods, directional forcing, and complete families]\label{lem:elem}
-At any of the three stops $W_0, W_1, W_2$:
+At every stop ($g$, $h$, or any $p_t$):
 \begin{enumerate}
   \item Every neighbor of a pair vertex $ij$ intersects $ij$ in exactly one item, and $ij$ has at least one incident edge through $i$ and at least one through $j$.
   \item \emph{(Directional forcing.)} In any graph reached by legal moves from a stop, given a surviving pair $ij$ we may attempt to explode $ij$ through $j$ by deleting deletable edges incident to $ij$ through $j$ until either an explosion through $j$ succeeds or no edge through $j$ remains. In the latter case (an \emph{omission} of $j$), we force an explosion of $ij$ through $i$; the neighbor alone covers all removed vertices of this step, omitting $j$ from the new cover (without refunding any earlier use of $j$).
@@ -251,104 +289,137 @@ At any of the three stops $W_0, W_1, W_2$:
 \end{lemma}
 
 \begin{proof}
-(1) If a neighbor $w$ of a pair $ij$ contains both $i$ and $j$, minimality forces $w = ij$. Exploding that edge covers all removed vertices by $ij$ alone, costing at most $2H < 13$ at $g$ and below $13$ at $l,f$, contradicting the stop condition. If $ij$ had no edge through $j$, every neighbor of $ij$ would contain $i$; exploding any incident edge covers all removed vertices by the neighbor alone, again costing $< 13$, contradiction.
+(1) If a neighbor $w$ of a pair $ij$ contains both $i$ and $j$, minimality forces $w = ij$. Exploding that edge covers all removed vertices by $ij$ alone, costing at most $2H < 13$ at $g$, $2K_1 < 13$ at $h$, and below $13$ at $p_t$, contradicting the stop condition. If $ij$ had no edge through $j$, every neighbor of $ij$ would contain $i$; exploding any incident edge covers all removed vertices by the neighbor alone, again costing $< 13$, contradiction.
 
 (2) Since legal moves preserve finiteness of $\eta$, deleting all edges through $j$ cannot isolate $ij$; hence an edge through $i$ survives and can be forced to explode. Because all remaining neighbors of $ij$ contain $i$, the chosen neighbor contains $i$ and hits $ij$, itself, and all neighbors of both endpoints. Thus $j$ need not be added to the cover at this step (though if $j$ was already paid in a prior step, that prior payment is not refunded).
 
-(3) Suppose at a stop a neighbor $w$ of a family pair $ab$ contains another family item $c$. Since $ac$ or $bc$ is a pair, minimality forces $w$ to be a pair of two family items (say $ac$ or $bc$, or $cd$). Because $w$ has a different player label from the family, the family's own copy $w'$ of the item set $w$ shares the family label with $ab$ and has no edge to $w$ (by (1), equal pairs are nonadjacent at a stop). Hence $w'$ survives exploding $ab$ with $w$. Forcing an explosion at $w'$ yields a two-explosion batch covered by the second neighbor plus at most two additional family items. At $g$ this costs at most $4H < 26$, and at $l,f$ the union has value below $4$ (cost $< 26$), contradicting the stop. Since the forbidden edges were absent at the stop and legal moves only delete edges and vertices, the restriction persists in every descendant.
+(3) Suppose at a stop a neighbor $w$ of a family pair $ab$ contains another family item $c$. Minimality forces $w$ to be a pair of two family items. Because $w$ has a different player label from the family, the family's own copy $w'$ of $w$ shares the family label with $ab$ and has no edge to $w$ (by (1), equal pairs are nonadjacent at a stop). Hence $w'$ survives exploding $ab$ with $w$. Forcing an explosion at $w'$ yields a two-explosion batch covered by the second neighbor plus at most two additional family items, costing at most $4H < 26$ at $g$, $4K_1 < 26$ at $h$, and below $26$ at $p_t$ (since the union has value $< 4$), contradicting the stop. Since legal moves only delete edges and vertices, the restriction persists in every descendant.
 
-(4) Force an explosion at a family pair, discard the item shared with its neighbor (which by (3) is the only family item in that neighbor), and repeat on the remaining $m-1$ items whose family pairs all survive by common label and disjointness from the neighbor. After $m-1$ steps, the union is covered by the $m-1$ neighbors plus the single remaining item. Starting directly at a stop, to leave a specified item $x$ last, apply directional forcing successively to pairs $xj$ through $j$. If omission occurs at step $q \le m-1$, the $q$-th neighbor contains $x$, so the $q$ neighbors alone cover all $q$ explosions at cost $\le 2qH < 13q$ (at $g$) or $< 13q$ (at $l,f$), contradicting the stop. (After an unrelated earlier explosion, we use the unrestricted discard rule unless omission is explicitly accounted for.)
+(4) Force an explosion at a family pair, discard the item shared with its neighbor (the unique family item in that neighbor by (3)), and repeat on the remaining $m-1$ items whose family pairs survive by common label and disjointness from the neighbor. After $m-1$ steps, the union is covered by the $m-1$ neighbors plus the single remaining item. Starting directly at a stop, to leave $x$ last apply directional forcing successively to pairs $xj$ through $j$. If omission occurs at step $q \le m-1$, the $q$-th neighbor contains $x$, so the $q$ neighbors alone cover all $q$ explosions at cost $< 13q$, contradicting the stop. (After an unrelated earlier explosion, we use the unrestricted discard rule unless omission is explicitly accounted for.)
 \end{proof}
 
 % ============================================================================
-\section{Residual structure at the three stops}\label{sec:stops}
+\section{Residual structure at the stops}\label{sec:stops}
 % ============================================================================
 
-At any stop $W_k$ ($k\in\{0,1,2\}$), let $S \subseteq R_p \setminus (F \cup W_k)$ be any set of one player's thin desired items outside the cover. Every minimal bundle contained in $S$ is present as a vertex of player $p$ at that stop.
+At any stop with cover $W$, let $S \subseteq R_p \setminus (F \cup W)$ be any set of one player's thin desired items outside the cover. Every minimal bundle contained in $S$ is present as a vertex of player $p$ at that stop.
 
 \subsection{The first stop (price \texorpdfstring{$g$}{g})}
 
-We first establish a uniform cost bound on a single explosion involving a larger bundle that contains a large item.
+We first bound the cost of a single explosion involving a larger bundle containing an item $a \ge 2/3$, or a pair $aj$ with $j \le 1/2$.
 
 \begin{lemma}[Single-explosion bound at $g$]\label{lem:U-bound}
-At the first price $g$, if a larger minimal bundle $v$ contains an item $a \ge 1/2$, then for every minimal bundle $w$ intersecting $v$,
-\begin{equation}\label{eq:U-bound}
-  g(v \cup w) \le U := \frac{65}{4}.
-\end{equation}
+At the first price $g$, set
+\[
+  U := \max\!\left\{14 + 8\delta,\; 7 + 3\delta + s,\; 7 + 4\delta + s,\;
+    4 + \delta + \frac{13}{9}s,\; 2H + 3 + \delta,\; H + M\right\}.
+\]
+If $v$ is either a larger minimal bundle containing an item $a \ge 2/3$ or a pair $aj$ with $a \ge 2/3$ and $j \le 1/2$, then for every minimal bundle $w$ intersecting $v$, $g(v \cup w) \le U$. Moreover, $U + \max(s, M, V_0) < 26$ and $2U + H < 39$.
 \end{lemma}
 
 \begin{proof}
-Pick $i \in v \cap w$ and bound $g(v \cup w) \le g(v) + g(w - i)$. Let $n := |w| - 1 \ge 1$. Since $\nu(w - i) < 1$ and $s < 8$, $\delta < 1/4$, we have $g(w - i) \le 8$, $g(w - i) \le 6 + n/4$ (and for $n \le 2$, $g(w-i) \le 13/2$), and for $n \ge 2$ equation~\eqref{eq:private-val} gives $g(w - i) \le 8n(1-i)/(n-1)$. We split on $|v|$:
+Pick $i \in v \cap w$ and bound $g(v \cup w) \le g(v) + g(w - i)$ using $g \le g_0$.
 \begin{itemize}
-  \item $|v| \ge 6$: By~\eqref{eq:private-val} with $n_v = |v|-1 \ge 5$, $\nu(v-a) < 5(1-a)/4$. Using $g(a) \le 6a + 1/4$ and slope $8$ on $v - a$ gives $g(v) \le 6a + 1/4 + 10(1-a) \le 33/4$ (since $a \ge 1/2$), so $g(v) + g(w-i) \le 33/4 + 8 = U$.
-  \item $|v| = 5$: By~\eqref{eq:private-val}, $\nu(v-a) < 4(1-a)/3$, so $g(v) \le 6(a + 4(1-a)/3) + 5/4 \le 33/4$, and again $g(v) + 8 \le U$.
-  \item $|v| = 4$: By~\eqref{eq:private-val} with $n_v = 3$ and $a \ge 1/2$, the three items of $v - a$ satisfy $\nu(v - a) < \frac{3}{2}(1-a) \le \frac{3}{4}$, so the smallest item of $v$ is strictly less than $1/4$. Deleting either $i$ or the smallest item from $v$ leaves value $< 1$, hence $\nu(v) < 1 + \min(i, 1/4)$ and $g(v) \le 6(1+\min(i,1/4)) + 1$. If $i \le 5/24$, then $g(v) + 8 \le 6(29/24) + 9 = U$. If $i > 5/24$, then $g(v) \le 17/2$ and $g(w-i) \le 6 + 5/4 = 29/4$ for $n \le 5$, while $g(w-i) \le 8(6/5)(19/24) = 38/5$ for $n \ge 6$; in both cases $17/2 + \max(29/4, 38/5) < U$.
-  \item $|v| = 3$: We have both $g(v) \le 6(1+i) + 3/4$ and $g(v) \le M = 39/4$. If $i \le 1/4$, then $g(v) + 8 \le 6(5/4) + 35/4 = U$. Assume $i > 1/4$. For $n \le 2$, $M + 13/2 = U$. For $n \ge 4$, $g(v) + g(w-i) \le 6(1+i) + 3/4 + \frac{32}{3}(1-i)$, which decreases from $U$ at $i=1/4$. Finally, for $n=3$, if $i \le 11/24$ then $6(1+i) + 3/4 + (6 + 3/4) \le U$, and if $i > 11/24$ then $M + 12(1-i) < U$. \qedhere
+  \item $|v| = 3$: By~\eqref{eq:private-val}, $\nu(v) < a + 2(1-a) = 2 - a \le 4/3$, and deleting $i$ gives $\nu(v) < 1 + i$. If $|w-i| \le 5$, then $g(v) + g(w-i) \le (8 + 3\delta) + (6 + 5\delta) = 14 + 8\delta$. Otherwise $g(w-i) \le s\min(1, 6(1-i)/5)$; adding $6(1+i) + 3\delta$ has positive slope $6$ up to $i = 1/6$ and negative slope $6 - 6s/5 < 0$ thereafter, peaking at $7 + 3\delta + s$.
+  \item $|v| = 4$: By~\eqref{eq:private-val}, $g(v) + g(w-i) \le 6a + 9(1-a) + 4\delta + s$, decreasing in $a \ge 2/3$ to $7 + 4\delta + s$.
+  \item $|v| \ge 5$: By~\eqref{eq:private-val}, $g(v) + g(w-i) \le 6a + \delta + \frac{4}{3}s(1-a) + s$, decreasing in $a \ge 2/3$ (as $6 < 4s/3$) to $4 + \delta + \frac{13}{9}s$.
+  \item $v = aj$ with $j \le 1/2$: If $i = a$, then $g(w - a) \le H$ (for $|w-a| \ge 2$, $\nu(w-a) < 2/3$ gives $2s/3 < 6 < H$), so $g(v) + g(w-a) \le 2H + 3 + \delta$. If $i = j$, then $g(w) \le \max(M, H + 3 + \delta) = M$, giving $g(a) + g(w) \le H + M$.
 \end{itemize}
+The comparisons $U + \max(s, M, V_0) < 26$ and $2U + H < 39$ follow from exact arithmetic in $\QQ(\sqrt{205})$ (certified by \texttt{verify\_santaclaus.py}).
 \end{proof}
 
 \begin{proposition}[First-stop structural bounds]\label{prop:first-stop}
-Let $S \subseteq R_p \setminus (F \cup W_0)$ at the first stop $W_0$.
+Let $S \subseteq R_p \setminus (F \cup W_g)$ at the first stop $W_g$.
 \begin{enumerate}
   \item[(a)] If $S$ contains a complete four-set, then any three items of that four-set have total value $V > 13/6$.
   \item[(b)] If $S$ contains a triangle but no complete four-set, then $\nu(S) < 3$.
+  \item[(c)] If $S$ contains no triangle and its largest item satisfies $a \ge 7/8$, then $\nu(S) < 3$.
+  \item[(d)] Every item in a triangle present at $W_g$ has value strictly greater than $1/5$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(a) By Lemma~\ref{lem:elem}(4), force three explosions on the complete four-set leaving its smallest item last; the other three items are each at least $1/2$. At most one of the three neighbors can be larger than a pair, since two larger neighbors and three remaining items would cost at most $2M + 3H < 39$. For any neighbor through a shared item $x \ge 1/2$, its private part costs at most $13/2$: a pair private item costs $\le H < 13/2$, two private items cost $\le 6 + 2\delta < 13/2$, and $n \ge 3$ private items have value $< n(1-x)/(n-1) \le 3/4$ by~\eqref{eq:private-val}, costing $< 8(3/4) = 6 < 13/2$. Counting any three family items of total value $V$ at $6u + \delta$ and the remaining family item plus the two pair private items at $H$ each, unaffordability of the three-explosion batch gives
-\begin{equation}\label{eq:four-set-val}
-  39 < 6V + 3\delta + 3H + \frac{13}{2},
-\end{equation}
-which yields $V > (39 - 3\delta - 3H - 13/2)/6 > 13/6$ (with exact margin $19/68$ in~\eqref{eq:four-set-val} at $V = 13/6$).
+(a) By Lemma~\ref{lem:elem}(4), force three explosions on the complete four-set leaving a smallest item last; the three discarded items are each at least $1/2$. At most one neighbor can be larger (two larger neighbors would cost $\le 2M + 3H < 39$). Counting any three family items of total value $V$ at $6u + \delta$, the remaining family item and two pair private items at $H$, and the last private part at $V_0 = 6 + 2\delta$ gives
+\[
+  39 < 6V + 3\delta + 3H + V_0, \qquad\text{where}\qquad 13 + 3\delta + 3H + V_0 < 39,
+\]
+yielding $V > 13/6$.
 
-(b) Let $a$ be a largest item in $S$, let $P := \{j \in S - a : a + j \ge 1\}$ be its pair partners in $S$, and let $A := S \setminus (P \cup \{a\})$. Let $a \ge b \ge c$ be the three largest items of $S$; since replacing an item in a pair by a larger item preserves the pair inequality, $abc$ forms a triangle. Suppose for a contradiction that $\nu(S) \ge 3$.
+(d) Suppose a triangle at $W_g$ has smallest item $c \le 1/5$. Then its other two items satisfy $a \ge b \ge 1 - c \ge 4/5$. Force two explosions leaving $c$ last. For either discarded item $x \ge 4/5$, a private part of size $\ge 2$ has value $< 2(1-x) \le 2/5$, costing $< 2s/5 < H$; hence each private part costs at most $H$. Thus the two-step cost is at most $4H + g(c) \le 4H + 6/5 + \delta < 26$, contradiction.
 
-\emph{Case 1: $a + \nu(A) \ge 1$.} Take the first prefix $v$ of $\{a\} \cup A$ in descending order reaching value $1$. Then $v$ is minimal, contains $a \ge 1/2$, and has $|v| \ge 3$. Some neighbor $w$ of $v$ misses $a$ (otherwise a single neighbor would cover an incident explosion at cost $< 13$). Explode $vw$.
+(b) Let $a$ be a largest item in $S$, let $P := \{j \in S - a : a + j \ge 1\}$ be its pair partners, and let $A := S \setminus (P \cup \{a\})$. The top three items $a \ge b \ge c$ form a triangle by monotonicity. Note $a > 2/3$, since otherwise leaving $c$ last on $abc$ would cost at most $3(4 + \delta) + 2V_0 < 26$. Suppose for a contradiction that $\nu(S) \ge 3$.
 
-We claim $\nu(S \cap w) < 1$. Otherwise $S \cap w$ contains a minimal bundle of player $p$, so minimality of $w$ forces $w \subseteq S$, making $w_p$ a vertex of player $p$. Since $w_p$ shares the label of $v_p$ and cannot be adjacent to $w$ (equal bundles cost $< 13$ to explode), $w_p$ survives the explosion. Forcing at $w_p$ adds at most $8$ to the union cost, giving at most $U + 8 < 26$ by Lemma~\ref{lem:U-bound}, a contradiction.
-
-Set $D' := S \setminus w$. Every vertex of player $p$ contained in $D'$ survives exploding $vw$. Moreover $a \in D'$, and at least one of $b, c$ lies in $D'$ because $w$ intersects $v$ and cannot contain the pair $bc$ by minimality.
+\emph{Case I: $a + \nu(A) \ge 1$.} Take the first descending prefix $v$ of $\{a\} \cup A$ reaching $1$ (with $a$ first in ties). Then $v$ is larger and contains $a > 2/3$. Some neighbor $w$ of $v$ misses $a$; explode $vw$. We have $\nu(S \cap w) < 1$: otherwise minimality forces $w \subseteq S$, player $p$'s copy $w_p$ survives by common label and absence of equal-bundle edges, and forcing at $w_p$ costs at most $U + s < 26$ by Lemma~\ref{lem:U-bound}. Set $D' := S \setminus w$; all bundles of player $p$ inside $D'$ survive, $a \in D'$, and at least one of $b, c$ lies in $D'$ (as $w$ meets $v$ and cannot contain the pair $bc$).
 \begin{itemize}
-  \item \emph{Subcase 1a: $D'$ contains a triangle.} Then its three largest items form a triangle containing $a$. Force two explosions on this triangle by Lemma~\ref{lem:elem}(4). Each neighbor costs at most $J(a) := \max(M, g(a) + H)$, and the last family item costs at most $g(a)$, which cancels the duplicate appearance of $a$ in $v$ and the triangle union. Thus the three explosions cost at most $g(v) + s + 2J(a)$ (since $\nu(w - i) < 1$ gives $g(w - i) < s$). If $J(a) = M$, this is at most $3M + 8 < 39$. Otherwise $J(a) = g(a) + H$; since $\nu(v-a) < 2(1-a)$ by~\eqref{eq:private-val} (as $|v| \ge 3$) and $s < 8$, we get $g(v) \le g(a) + 16(1-a)$. Setting $a_0 := (H - \delta)/6 = 1 - d/12 = 1211/1224$, the bound $3\min(6a+\delta, H) + 16(1-a) + 2H + s$ increases on $a \le a_0$ (slope $18 - 16 > 0$) and decreases on $a \ge a_0$ (slope $-16 < 0$), attaining its maximum at $a = a_0$:
-  \[
-    3g(a) + 16(1-a) + 2H + s \le 5H + 16(1-a_0) + s = 39 - \frac{59}{468} < 39,
-  \]
-  contradiction.
-  \item \emph{Subcase 1b: $D'$ has no triangle.} Let $x$ be the second largest item of $D'$. Then $ax$ is a pair (as $b$ or $c$ is in $D'$) and every item of $D' \setminus \{a,x\}$ is at most $1/2$. Apply directional forcing to $ax$ through $x$. An omission adds at most $13/2$ (as $a \ge 1/2$ is already covered by $v$, using the private-part bound from (a)), and $U + 13/2 < 26$. A larger neighbor through $x$ adds at most $M$, giving $U + M = 26$, also affordable. A pair neighbor $xy$ with $y \in D'$ has $y \le 1/2$, adding at most $H + 13/4 < M$ (since $g(1/2) \le 3 + \delta < 13/4$). Hence the neighbor must be a pair $xy$ with $y \notin D'$.
-
-  Now $\nu(D' - x) = \nu(S) - \nu(S \cap w) - x > 3 - 1 - 1 = 1$. A descending prefix of $D' - x$ yields a minimal bundle $u$ of player $p$ containing $a$ that misses $w$ and $xy$, hence survives both explosions. Force an explosion at $u$. Its union costs at most $U$ by Lemma~\ref{lem:U-bound} if $|u| \ge 3$, and if $u = aj$ is a pair ($j \le 1/2$), exploding through $a$ costs at most $2H + 13/4 \le U$ and through $j$ costs at most $H + \max(M, H + 13/4) \le U$. Since $a$ is counted in both $v$ and $u$ and $g(x) \le g(a)$, the three-explosion total is at most $2U + H < 39$, a contradiction.
-\end{itemize}
-
-\emph{Case 2: $a + \nu(A) < 1$.} Put $E := P \setminus \{b\}$. For every $j \in E - c$ we have $c + j < 1$, since otherwise $a,b,c,j$ form a complete four-set. Explode $ac$ with a neighbor $w_1$ through $c$; by Lemma~\ref{lem:elem}(3), $w_1$ misses $a$ and $b$.
-
-If $E \subseteq w_1$ and $\nu(E) \ge 1$, minimality forces $w_1 = E$, so player $p$'s copy survives and forcing there gives total cost at most $H + M + 8 < 26$ (if $|w_1| \ge 3$) or $4H < 26$ (if $|w_1| = 2$), contradiction. Thus $E \subseteq w_1$ implies $\nu(E) < 1$, yielding $\nu(S) = (a + \nu(A)) + b + \nu(E) < 1 + 1 + 1 = 3$, contradiction.
-
-Therefore some $j \in E - c$ is missed by $w_1$. Then the pair $aj$ survives; apply directional forcing to $aj$ through $j$. Omission covers both explosions by the two neighbors alone (since the second neighbor contains $a$), costing at most $2(2H) < 26$ (as every bundle costs at most $2H < 13$ at price $g$), contradiction. So a neighbor $w_2$ through $j$ explodes with $aj$.
-\begin{itemize}
-  \item If $b \in w_2$, then $|w_2| \ge 3$ (if $w_2 = bj$, then $abj$ is a triangle, contradicting Lemma~\ref{lem:elem}(3)). If $|w_1| \ge 3$ as well, total cost is at most $H + 2M < 26$. Otherwise $w_1$ is a pair, and $w_2 - b$ has cost at most $12(1-b) + 2\delta$ (for $n=2$ private items besides $b$, value $< 2(1-b)$ gives $12(1-b)+2\delta$; for $n \ge 3$, value $< \frac{3}{2}(1-b)$ at slope $8$ gives $12(1-b)$). Since $c \le b$, the two explosions cost at most
-  \[
-    2H + g(c) + g(b) + 12(1-b) + 2\delta \le 2H + 12 + 4\delta < 26,
-  \]
-  contradiction.
-  \item If $b \notin w_2$, then $ab$ survives both explosions. Force an explosion at $ab$: with $a$ already paid, this third step adds at most $2H$ (if through $a$, $g(b) \le g(a)$ pays the extra item). Since $j \le c$ and $c + j < 1$, we have $j < 1/2$, so $g(w_2) \le \max(M, H + 13/4) = M$. If $|w_1| \ge 3$, the three explosions cost at most $3H + 2M < 39$, contradiction. Thus $w_1$ is a pair, and the total cost is at most $4H + g(c) + g(j) + g(w_2 - j)$. If $|w_2 - j| \le 7$, then $g(w_2 - j) \le 6 + 7\delta$ and $g(c) + g(j) \le 6 + 2\delta$ (as $c + j < 1$), giving $4H + 12 + 9\delta = 39 - 10/51 < 39$, contradiction. Finally, if $|w_2 - j| \ge 8$, then $\nu(w_2 - j) < \min(1, 8(1-j)/7)$ by~\eqref{eq:private-val}; using $g(c) \le 6(1-j) + \delta$, $g(j) \le sj$, and $g(w_2-j) \le s\nu(w_2-j)$, the three-step total is at most
-  \begin{equation}\label{eq:sharp-3step}
-    \begin{aligned}
-      4H + 6 + \delta + (s-6)j + s\min\!\left(1,\, \frac{8(1-j)}{7}\right)
-      &\le 4H + 6 + \delta + \frac{s-6}{8} + s \\
-      &= 39 - \frac{1}{663} < 39,
-    \end{aligned}
+  \item \emph{Subcase Ia: $D'$ contains a triangle.} Take its top three items (including $a$) and force two unrestricted explosions (Lemma~\ref{lem:elem}(4)). Each neighbor costs at most $X := \max(M, g(a) + H)$, and the last family item costs at most $g(a)$, which cancels the duplicate copy of $a$ already paid in $v$. Thus the three-step total is at most $g(v) + s + 2X$. If $X = M$, this is at most $3M + s < 39$. Otherwise $X = g(a) + H$; using $g(v - a) \le 2s(1-a)$ and $g(a) \le \min(6a + \delta, H)$, the bound $3\min(6a+\delta, H) + 2s(1-a) + 2H + s$ increases up to $a = 1 - L/6$ (slope $18 - 2s > 0$) and decreases thereafter (slope $-2s < 0$), peaking at $5H + s(1 + L/3)$. Clearing denominators gives the exact algebraic identity
+  \begin{equation}\label{eq:case1-wall}
+    3d(2+d)\Bigl[39 - 5H - s\Bigl(1 + \frac{L}{3}\Bigr)\Bigr] = 123d^2 + 41d - 7 = 0.
   \end{equation}
-  where the left-hand side increases up to $j = 1/8$ (slope $s - 6 > 0$) and decreases thereafter (slope $s - 6 - 8s/7 < 0$). This final contradiction proves $\nu(S) < 3$. \qedhere
+  Because equality pays at every stop (every non-affordable three-explosion batch costs strictly more than $39$), this yields a contradiction.
+  \item \emph{Subcase Ib: $D'$ has no triangle.} Let $x$ be the second largest item of $D'$. Then $ax$ is a pair and every other item of $D'$ is $\le 1/2$. Apply directional forcing to $ax$ through $x$. An omission adds at most $V_0$ (as $a$ is already paid), a larger neighbor adds at most $M$, and a pair $xz$ with $z \in D'$ adds at most $H + 3 + \delta < M$; each contradicts $U + \max(M, V_0) < 26$. Thus the neighbor is a pair $xz$ with $z \notin D'$. Since $\nu(D' - x) > 3 - 1 - 1 = 1$, a descending prefix $u$ of $D' - x$ contains $a$, avoids both neighbors, and survives. Forcing at $u$ costs at most $U$ by Lemma~\ref{lem:U-bound}. Canceling duplicate $a$ against $x \le a$ gives three-step total at most $2U + H < 39$, contradiction.
 \end{itemize}
+
+\emph{Case II: $a + \nu(A) < 1$.} Put $E := P \setminus \{b\}$; then $\nu(E) > 1$ and $c + j < 1$ for every $j \in E - c$ (no complete four-set). Explode $ac$ with neighbor $w_1$ through $c$; by Lemma~\ref{lem:elem}(3), $w_1$ misses $a, b$. If $E \subseteq w_1$, then $w_1 = E$ by minimality, its copy survives, and forcing there costs at most $H + M + s < 26$ (larger $w_1$) or $4H < 26$ (pair $w_1$), contradiction.
+
+Choose a missed $j \in E - c$ and apply directional forcing to $aj$ through $j$. Omission pays (cost $\le 4H < 26$), so let $w_2$ be the neighbor through $j$.
+\begin{itemize}
+  \item If $b \in w_2$, then $w_2$ is larger (a pair $bj$ violates Lemma~\ref{lem:elem}(3) on $abj$). Two larger neighbors cost $\le H + 2M < 26$. If $w_1$ is a pair, then $g(w_2 - b) \le 12(1-b) + 2\delta$: for two private items this is direct from $6u + \delta$, and for $\ge 3$ private items $\nu(w_2 - b) < \frac{3}{2}(1-b)$ and $(3s/2 - 12)(1-b) \le (3s/2 - 12)/2 \le 2\delta$ (as $b \ge 1/2$). Since $c \le b$, the total is at most $2H + 6(c+b) + 2\delta + 12(1-b) + 2\delta \le 2H + 12 + 4\delta < 26$, contradiction.
+  \item If $b \notin w_2$, then $ab$ survives. Forcing at $ab$ adds at most $2H$ (through $a$, $g(w_3 - a) + g(b) \le g(w_3) \le 2H$ since $g(b) \le g(a)$ and $M < 2H$; through $b$, the whole neighbor $w_3$ suffices as $a$ is already paid). Since $j \le c$ and $c + j < 1$, we have $j < 1/2$ and $g(w_2) \le \max(M, H + 3 + \delta) = M$. If $w_1$ is larger, the total is at most $3H + 2M < 39$. Otherwise $w_1$ is a pair, giving total at most $4H + g(c) + g(j) + g(w_2 - j)$. Let $n := |w_2 - j|$. For $n \le 7$, this is at most $4H + 12 + 9\delta < 39$. For $n = 8$, $g(w_2 - j) \le 6\min(1, 8(1-j)/7) + 8\delta$; for $n \ge 9$, $g(w_2 - j) \le s\min(1, 9(1-j)/8)$. Splitting on $c$:
+  \begin{itemize}
+    \item \emph{$u_1 \le c \le u_2$ (full discount $\gamma$ applies to $c$):} For $n = 8$, $4H + 12 + 10\delta - \gamma < 39$ (strict margin $> 6.35 \times 10^{-4}$). For $n \ge 9$, using $g(c) \le 6(1-j) + \delta - \gamma$ and $g(j) \le sj$ peaks at $j = 1/9$ with value $4H + 6 + \delta + (s-6)/9 + s - \gamma < 39$.
+    \item \emph{$c > u_2$:} Then $j < 1 - u_2 < 1/9$, so $g(c) + g(j) \le 6 + \delta + (s-6)(1-u_2)$, and adding either $6 + 8\delta$ ($n=8$) or $s$ ($n \ge 9$) stays strictly below $39$.
+    \item \emph{$c < u_1$:} Here $g(c) \le 6u_1 + \delta$ (valid also on the flat plateau $[u_0, u_1]$). For $n = 8$, $g(j) + g(w_2-j) \le 6j + \delta + 6\min(1, 8(1-j)/7) + 8\delta$ peaks at $j = 1/8$ (slope $6 - 48/7 < 0$ past $1/8$), giving $4H + 6(u_1 + 1/8) + 6 + 10\delta < 39$. For $n \ge 9$, $sj + s\min(1, 9(1-j)/8)$ peaks at $j = 1/9$ (slope $-s/8 < 0$ past $1/9$), giving $4H + 6u_1 + \delta + s/9 + s < 39$.
+  \end{itemize}
+\end{itemize}
+This proves (b).
+
+(c) Assume $S$ is triangle-free with largest item $a \ge 7/8$ and $\nu(S) \ge 3$. If $a + \nu(A) \ge 1$, explode the larger descending prefix $v$ of $\{a\} \cup A$ with a neighbor $w$ missing $a$; as in Case~I, $\nu(S \cap w) < 1$ (otherwise the copy pays) and $D' := S \setminus w$ has $\nu(D') > 2$. The first step costs at most $6a + \delta + 2s(1-a) + s$. If $D'$ contains a larger bundle through $a$, forcing it adds at most $2s(1-a) + s$. Otherwise $a + \nu(A \cap D') < 1$, so the remaining partners $P \cap D'$ have value $> 1$. Since $S$ is triangle-free, at most one partner can exceed $1/2$, while a single thin item cannot exceed $1$; hence some surviving partner $j \in P \cap D'$ has $j \le 1/2$. Directing $aj$ through $j$ adds at most $M$ (success) or $V_0$ (omission). Since $6 - 2s < 0$, both branches are bounded at $a = 7/8$ by
+\[
+  6\cdot\frac{7}{8} + \delta + \frac{s}{4} + s + \max\!\left(\frac{s}{4} + s,\, M\right) < 26,
+\]
+contradiction.
+
+If $a + \nu(A) < 1$, then $\nu(P) > 2$. Process spokes $aj$ ($j \in P$) in descending order of $j$ (so every partner after the first is $\le 1/2$). The first neighbor $w_1$ meets $P$ in value $< 1$ by the copy argument (a surviving copy in $P$ must be larger since $S$ is triangle-free, costing $\le H + M + s < 26$). Thus $\nu(P \setminus w_1) > 1$. The second neighbor $w_2$ (costing $\le M$) cannot cover all of $P \setminus w_1$: otherwise $w_2 = P \setminus w_1$ by minimality, its same-player copy avoids $w_1$ and $a$ and has no equal-bundle edge to $w_2$, so forcing it gives three-step cost at most $3H + M + s < 39$. Hence a third partner $\le 1/2$ remains uncovered; directing through it gives three-step cost at most $3H + 2M < 39$ (any earlier omission pays), contradiction.
 \end{proof}
 
-\subsection{The middle and terminal stops (prices \texorpdfstring{$l$}{l} and \texorpdfstring{$f$}{f})}
+\subsection{The second stop (price \texorpdfstring{$h$}{h})}
 
-At the middle price $l$ and terminal price $f$, every item costs at most $\frac{13}{2}u$, so any cover of total value $< 2$ pays for an explosion and any cover of total value $< 4$ pays for two explosions.
+\begin{proposition}[Second-stop structural bounds]\label{prop:second-stop}
+Let $S \subseteq R_p \setminus (F \cup W_h)$ at the second stop $W_h$ (price $h(u) = \min\{ku, 6u+L\}$).
+\begin{enumerate}
+  \item[(a)] Any two items of a triangle in $S$ with total value $V$ satisfy
+  \begin{equation}\label{eq:mid-tri}
+    26 < 6V + 18 + 7L, \qquad\text{and hence}\qquad H + 6V > 13.
+  \end{equation}
+  \item[(b)] If $S$ contains no triangle and its largest item satisfies $a \ge 81/100$, then $\nu(S) < 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Force two explosions on the triangle leaving its smallest item last (Lemma~\ref{lem:elem}(4)). Both discarded items are at least $1/2$, so each private part costs at most $6 + 2L$ by Section~\ref{sec:prices}. Charging any two triangle items of sum $V$ at $6u + L$ and the third at $K_1 = 6 + L$ gives $26 < (6V + 2L) + (6 + L) + 2(6 + 2L) = 6V + 18 + 7L$. Exact arithmetic gives $H + 26 - 18 - 7L > 13$, so $H + 6V > 13$.
+
+(b) Suppose $S$ is triangle-free with largest item $a \ge 81/100$ and $\nu(S) \ge 2$. Write $P, A$ as before and recall $M_h = 9 + 3L$.
+
+If $a + \nu(A) < 1$, then $\nu(P) > 1$. Direct $ab$ through the largest partner $b \in P$ with neighbor $w_1$. If $P \subseteq w_1$, then $w_1 = P$ is larger (two partners cannot pair) and forcing its surviving copy costs at most $K_1 + M_h + k < 26$. Pick a missed partner $c \in P \setminus w_1$ and direct $ac$ through $c$ with neighbor $w_2$ (omission pays). Since $b + c < 1$, total cost is at most $K_1 + 6(b+c) + 2L + h(w_1 - b) + h(w_2 - c)$:
+\begin{itemize}
+  \item If $b + c \le 21/25$, use $h(w_1 - b) + h(w_2 - c) \le 2k$: $K_1 + 6(21/25) + 2L + 2k < 26$.
+  \item If $b \ge 3/5$, then $h(w_1 - b) \le \max(K_1, 2k(2/5)) = K_1$, giving $2K_1 + 6 + 2L + k < 26$.
+  \item Otherwise $b > 21/50$ and $c > 6/25$. Splitting at $2$ private items for $w_1 - b$ and $4$ private items for $w_2 - c$ gives $h(w_1 - b) \le p_b := \max(6 + 2L, \frac{3}{2}k\cdot\frac{29}{50})$ and $h(w_2 - c) \le p_c := \max(6 + 4L, \frac{5}{4}k\cdot\frac{19}{25})$, with $K_1 + 6 + 2L + p_b + p_c < 26$.
+\end{itemize}
+
+If $a + \nu(A) \ge 1$, explode the larger descending prefix $v$ of $\{a\} \cup A$ with a neighbor $w$ missing $a$. If $\nu(S \cap w) \ge 1$, force the surviving copy; otherwise $\nu(S \setminus w) > 1$ and the descending prefix $v'$ of $S \setminus w$ contains $a$ and survives. For the copy or a larger $v'$, total cost is at most $6a + L + 4k(1-a) + 2k$, decreasing in $a$ and strictly below $26$ at $a = 81/100$. If $v' = az$ is a pair, forcing $az$ (with $a$ already paid) adds at most $6a + L + K_1$: through $a$, $h(z) \le 6a + L$ and $h(w' - a) \le \max(K_1, 2k(1-a)) = K_1$; through $z$, a pair neighbor costs $\le 6a + L + K_1$ and a larger neighbor costs $\le M_h \le 6a + L + K_1$ (at $a \ge 81/100$). Meanwhile $h(v - a) \le 12(1-a) + 2L$ (direct for $2$ private items, and $\frac{3}{2}k < 12$ for $\ge 3$). The $a$-terms cancel identically:
+\[
+  (6a + L) + \bigl(12(1-a) + 2L\bigr) + k + (6a + L + K_1) = 3K_1 + k + 2L < 26,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{Half-value and linear stops (prices \texorpdfstring{$p_t$}{p\_t})}
+
+At every linear price $p_t(u) = 13u/(2+t)$ ($t \in T_{\mathrm{sched}}$), every item costs at most $\frac{13}{2}u$, so any cover of total value $< 2$ pays for an explosion and any cover of total value $< 4$ pays for two explosions.
 
 \begin{lemma}[Half-value stop invariants]\label{lem:half-stop}
-At either stop $W_1$ or $W_2$:
+At every linear stop $W_t$ ($t \in T_{\mathrm{sched}}$, in particular $W_\ell$ and $W_f$):
 \begin{enumerate}
   \item Any two intersecting minimal bundles $v, w$ satisfy $\nu(v \cup w) < 2 + \mu$, where $\mu := \min(v \cup w)$. If $|v \cap w| \ge 2$, then $\nu(v \cup w) < 2$.
   \item Every current edge intersects in a single item, every current vertex avoids the cover, and every current vertex has an incident edge through each of its items.
@@ -370,31 +441,26 @@ At either stop $W_1$ or $W_2$:
 (5) Minimality of $v$ holds because the list is descending. If the sublist outside $w$ had value $\ge 1$, extending $v - i$ by later items outside $w$ to the first crossing produces a minimal bundle of player $p$ that avoids $w$ (hence survives exploding $vw$) while sharing $|v - i| \ge 2$ items with $v \cup w$, contradicting (3).
 \end{proof}
 
-\begin{proposition}[Middle- and terminal-stop structural bounds]\label{prop:mid-stop}
-Let $S \subseteq R_p \setminus (F \cup W_k)$ at stop $W_k$ ($k \in \{1,2\}$).
+\begin{proposition}[Linear-stop structural and threshold bounds]\label{prop:mid-stop}
+Let $S \subseteq R_p \setminus (F \cup W_t)$ at any linear stop $W_t$ ($t \in T_{\mathrm{sched}}$).
 \begin{enumerate}
-  \item[(a)] If $S$ contains no triangle, then $\nu(S) < 2$.
+  \item[(a)] If $S$ is nonempty and contains no triangle, with largest item $a$, then $\nu(S - a) < 1$ and hence $\nu(S) < 1 + a < 2$.
   \item[(b)] If $S$ contains a triangle $abc$ (its top three items) and no complete four-set, then $a + \nu(A) < 1$ and $\nu(E) < 1$, where $P = \{j \in S - a : a + j \ge 1\}$, $A = S \setminus (P \cup \{a\})$, and $E = P \setminus \{b\}$.
-  \item[(c)] At the middle stop $W_1$, any two items of a triangle in $S$ with total value $V$ satisfy
-  \begin{equation}\label{eq:mid-tri}
-    26 < L(V + 3) + 7h, \qquad\text{and hence}\qquad H + 6V > 13.
-  \end{equation}
+  \item[(c)] Every surviving vertex at $W_t$ has value $> 1 + t$; consequently either $\nu(S) < 1$ or $\nu(S) > 1 + t$. Moreover, any two items of a triangle at $W_t$ sum to strictly more than $1 + 2t$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(a)--(b) If $S$ has no pair, then either $\nu(S) < 1 < 2$ or Lemma~\ref{lem:half-stop}(3),(5) applied to the descending prefix $v$ (with $|v| \ge 3$) and its neighbor $w$ through $i$ gives $\nu(S) = \nu(S \setminus w) + \nu(S \cap w) < 1 + 1 = 2$.
+(a)--(b) Let $a$ be a largest item of $S$, and define $P, A$ as above. Suppose $a + \nu(A) \ge 1$. Let $v$ be the descending prefix of $\{a\} \cup A$ reaching $1$ with last item $i$, and let $w$ be a neighbor of $v$ through $i$. Note $a \notin w$ (since $|v \cap w| = 1$ and $i \neq a$) and $i < 1 - a$. For every $z \in P$, we must have $z \in w$: otherwise $az$ survives exploding $vw$ and gives two-step value $< (2+i) + z + 1 < 4$ (as $z \le a$). Thus $P \subseteq S \cap w$. This immediately forbids a triangle (which would put the pair $bc$ inside $S \cap w$, violating $\nu(S \cap w) < 1$), proving $a + \nu(A) < 1$ in (b). In (a), since $P \subseteq w$ we have $S \setminus w \subseteq (\{a\} \cup A) \setminus w$, so $\nu(S \setminus w) < 1$ by Lemma~\ref{lem:half-stop}(5). Any minimal bundle $u \subseteq S - a$ meets $w$ in at most one item (Lemma~\ref{lem:half-stop}(3)), worth at most $a$, while $u \setminus w \subseteq (S \setminus w) - a$; hence $\nu(u) \le a + \nu((S \setminus w) - a) = \nu(S \setminus w) < 1$, impossible. Thus $\nu(S - a) < 1$.
 
-Suppose $S$ has a pair, and define $a, P, A$ as above. If $a + \nu(A) \ge 1$, let $v$ be the descending prefix of $\{a\} \cup A$ reaching $1$ with last item $i$, and let $w$ be a neighbor of $v$ through $i$. Notice $i < 1 - a$ (since $i \in A$). For every $z \in P$, we must have $z \in w$: otherwise $az$ survives exploding $vw$, and forcing at $az$ yields two-step value $< (2+i) + z + 1 < 4$ (as $z \le a$), contradiction. Thus $P \subseteq S \cap w$. This immediately rules out a triangle (which would put a pair of $P$ inside $S \cap w$, contradicting $\nu(S \cap w) < 1$), establishing $a + \nu(A) < 1$ in (b). In the triangle-free case (a), since $P \subseteq w$ we have $S \setminus w \subseteq (\{a\} \cup A) \setminus w$, which has value $< 1$ by Lemma~\ref{lem:half-stop}(5), so $\nu(S) = \nu(S \setminus w) + \nu(S \cap w) < 2$.
+Suppose instead $a + \nu(A) < 1$. In (a), if $P = \varnothing$ then $\nu(S - a) \le \nu(A) < 1$; if $b \in P$, then by Lemma~\ref{lem:half-stop}(4) a neighbor $w$ of $ab$ through $b$ misses $a$ and contains all of $P$. Any minimal bundle $u \subseteq S - a$ uses at most one item of $P \subseteq w$ (worth $\le a$) and the rest in $A$, giving $\nu(u) \le a + \nu(A) < 1$, impossible. Hence $\nu(S - a) < 1$ in all cases of (a). In (b), $c + j < 1$ for all $j \in E - c$, so Lemma~\ref{lem:half-stop}(4) puts $E \subseteq S \cap w$ and gives $\nu(E) < 1$.
 
-If $a + \nu(A) < 1$ and $S$ has no triangle, then $b + c < 1$ for all distinct $b, c \in P$, so by Lemma~\ref{lem:half-stop}(4) a neighbor $w$ of $ab$ through $b$ contains all of $P$, whence $\nu(P) \le \nu(S \cap w) < 1$ and $\nu(S) = (a + \nu(A)) + \nu(P) < 2$. If $S$ has a triangle $abc$ and no complete four-set, then $c + j < 1$ for all $j \in E - c$, so by Lemma~\ref{lem:half-stop}(4) a neighbor $w$ of $ac$ through $c$ contains $E$, giving $\nu(E) \le \nu(S \cap w) < 1$.
-
-(c) At the middle stop $W_1$, force two explosions on the triangle leaving its smallest item last (Lemma~\ref{lem:elem}(4)). Both discarded items are at least $1/2$. For a neighbor through an item $x \ge 1/2$, its private part costs at most $L + 2h$: for $1$ or $2$ private items use $l(u) \le Lu + h$ and total value $< 1$, and for $n \ge 3$ private items use value $< 3/4$ by~\eqref{eq:private-val} and $\frac{13}{2} \cdot \frac{3}{4} = \frac{39}{8} < L + 2h$. Charging any two triangle items of total value $V$ by $LV + 2h$ and the third triangle item by $L + h$ gives $26 < LV + 2h + (L + h) + 2(L + 2h) = L(V+3) + 7h$. Substituting $L = 31/5$ and $h = 3d/10$ yields $V > (26 - 7h)/L - 3$, whence $H + 6V > 13$ (with exact margin $467/6324$).
+(c) Exploding any surviving vertex $v$ with an incident neighbor $w$ uses cover value $< \nu(v) + 1$; unaffordability at $p_t(u) = 13u/(2+t)$ forces $\nu(v) + 1 > 2 + t$, i.e., $\nu(v) > 1 + t$. If $\nu(S) \ge 1$, then $S$ contains a surviving minimal bundle, forcing $\nu(S) > 1 + t$. Finally, two explosions on a triangle (Lemma~\ref{lem:elem}(4)) use the three triangle items and two private parts $< 1$ each; bounding the third triangle item by $1$ forces any two triangle items to sum to $> 2(2+t) - 3 = 1 + 2t$.
 \end{proof}
 
 \subsection{Terminal value bounds}
 
-At the terminal stop $W_2$ (graph $G_*$), price $f(u) = 6u$ prohibits any batch of $q$ explosions covered by items of total value $\le q/B$, where $B = 6/13$. Set
+At the terminal stop $W_f$ (graph $G_*$), price $f(u) = 6u$ prohibits any batch of $q$ explosions covered by items of total value $\le q/B$, where $B = 6/13$. Set
 \[
   e := \frac{1}{B} - 2 = \frac{1}{6}, \qquad m := 1 - 2e = \frac{2}{3}.
 \]
@@ -805,10 +871,10 @@ Summing the potentials $D_i$ over all $n$ pairwise disjoint triangle trees and t
 \section{Local residual packings}\label{sec:local}
 % ============================================================================
 
-For any player $p$ and any set $S \subseteq R_p \setminus (F \cup W_2)$ at the terminal stop $G_*$, let $V(S)$ denote the maximum value of $P + Z + 2A$ achieved by a feasible terminal packing using only player $p$'s columns contained within $S$ (under the terminal capacities $c_i$ of $G_*$).
+For any player $p$ and any set $S \subseteq R_p \setminus (F \cup W_f)$ at the terminal stop $G_*$, let $V(S)$ denote the maximum value of $P + Z + 2A$ achieved by a feasible terminal packing using only player $p$'s columns contained within $S$ (under the terminal capacities $c_i$ of $G_*$).
 
 \begin{proposition}[Local packing bound]\label{prop:local}
-If $S \subseteq R_p \setminus (F \cup W_2)$ contains no complete four-set, then
+If $S \subseteq R_p \setminus (F \cup W_f)$ contains no complete four-set, then
 \begin{equation}\label{eq:local}
   V(S) \ge \nu(S) - 1.
 \end{equation}
@@ -823,98 +889,96 @@ If $\nu(S) \le 1$, zero weight suffices. Assume $\nu(S) > 1$. Throughout we use 
   \item If $|E| \ge 2$, by Lemma~\ref{lem:half-stop}(4) a neighbor $w$ of $ac$ through $c$ contains $E$. Since $\nu(E) < 1$, $w$ cannot be a pair, so $w$ is a larger vertex. By Lemma~\ref{lem:term-vals}(3)--(4), every item of $w$ (in particular every $j \in E$) exceeds $1/3$ and $|w| = 3$, so $\nu(w) < 3/2$. Prescribing the edge $ac$--$w$ first in two triangle explosions gives $3/2 + a + b + 1 > 2/B = 13/3$, whence $a + b > 11/6$. Therefore both $a$ and $b$ exceed $5/6$ and are \emph{unit} items (Lemma~\ref{lem:term-vals}(1)). For every $j \in E$, we have $b + j > 5/6 + 1/3 > 1$, so $abj$ is a triangle. Assign weight $j$ to each triangle $abj$ ($j \in E$) and weight $1 - \nu(E) > 0$ to pair $ab$. The loads at $a, b$ are $1 = c_a = c_b$, each $j \in E$ has load $j \le c_j$, and the packing value is $2\nu(E) + (1 - \nu(E)) = 1 + \nu(E) > b + \nu(E)$.
 \end{itemize}
 
-\emph{Case 2: $S$ has no pair.} Let $v$ be the shortest descending prefix of $S$ reaching value $1$ with last item $i$, and let $w$ be a neighbor of $v$ through $i$. Set $I := S \cap w$ and $D' := S \setminus w$. By Lemma~\ref{lem:half-stop}(3),(5), $\nu(D') < 1$ and every minimal bundle in $S$ uses at most one item of $I$, so $\nu(S) - 1 < \nu(I)$. If $I = \{i\}$, placing weight $i$ on $v$ fits every item of $v$ (as $i$ is smallest in $v$) and earns $i = \nu(I)$.
+\emph{Case 2: $S$ contains no triangle (nested-set construction).}
+Set $x := \nu(S) - 1 > 0$. By Proposition~\ref{prop:mid-stop}(a), $\nu(S - a) < 1$, so $x < a$ and every minimal bundle in $S$ contains $a$. If all minimal bundles in $S$ are pairs, then $\nu(S \setminus P) < 1$, so $x < \nu(P)$; packing the pairs $az$ ($z \in P$) up to weight $z$ each until reaching $x$ respects all capacities (load $x < a$ on $a$ and $\le z$ on each $z$).
 
-Suppose $I$ contains some $j \neq i$, and let $k$ be the penultimate item of $v$; then $j \le i \le k$. We claim $\nu(v - k + j) < 1$: otherwise it would contain a minimal bundle $u \subseteq v - k + j$, and since dropping either $i$ or $j$ leaves value $\le \nu(v - i) < 1$, $u$ would contain both $i$ and $j$, contradicting Lemma~\ref{lem:half-stop}(3). Since $\nu(v) > 1 + e$ (Lemma~\ref{lem:term-vals}(1)), we obtain $k > e + j > 1/3$ (using $j > e$, since $j \in w$). Consequently $|v| = 3$ (a prefix of size $\ge 4$ would have three items $\ge k > 1/3$ before $i$, impossible). Write $v = aki$. Moreover, $\nu(S - k) < 1$: any minimal bundle in $S - k$ can use at most one item of $I$ (worth $\le k$) and the rest in $D' - k$, totaling $\le \nu(D') < 1$. Thus $\nu(S) - 1 < \min(k, \nu(I))$.
-\begin{itemize}
-  \item If $i \le 1/3$, then for every $j \in I$, $a + k + j = \nu(v) - i + j > (1+e) - 1/3 + e = 1$, so every $akj$ is a minimal triple (as $S$ has no pairs). Pack these triples with weights up to $j$ each, summing to $\min(k, \nu(I))$; loads at $a, k$ are $\le k$ and each $j$ has load $\le j$.
-  \item If $i > 1/3$, then $a + i > 2/3$, and since $\nu(S - k) < 1$ there is room outside $\{a, k, i\}$ for at most one item exceeding $e$ (namely $j$, as $2e = 1/3$). If $a + k + j \ge 1$, the same triple packing earns $\min(k, \nu(I))$. Otherwise $a + k + j < 1$, so no minimal bundle can exist in $S - i$ (every bundle item exceeds $e$), meaning $\nu(S - i) < 1$ and $\nu(S) - 1 < i$; placing weight $i$ on $v = aki$ suffices.
-\end{itemize}
+Suppose $S$ contains a larger minimal bundle. All larger bundles lie in $S' := \{a\} \cup A$ (which has no pairs). Let $v$ be the descending prefix of $S'$ with last item $i$, and $w$ a neighbor of $v$ through $i$; by Lemma~\ref{lem:half-stop}(5), $\nu(S' \setminus w) < 1$ and every item of $S' \cap w$ is at most $i$. For any $b \in v - i$, no bundle can lie in $S' - b$ (it could take at most one item of $w$, worth $\le b$, and the rest from $(S' \setminus w) - b$, totaling $\le \nu(S' \setminus w) < 1$). Thus all larger bundles in $S$ share at least the two items of $v - i$.
 
-\emph{Case 3: $S$ has pairs but no triangle.}
-\begin{itemize}
-  \item \emph{Subcase 3a: $a + \nu(A) < 1$.} By Lemma~\ref{lem:half-stop}(4), a neighbor $w$ of $ab$ through $b \in P$ contains all of $P$, so $\nu(P) < 1$. Also $\nu(S - a) < 1$: any minimal bundle in $S - a$ uses at most one item of $P$ (worth $\le a$) and the rest in $A$, totaling $\le a + \nu(A) < 1$. Thus $\nu(S) - 1 < \min(a, \nu(P))$. Pack the pairs $ab$ ($b \in P$) with weights up to $b$ each, summing to $\min(a, \nu(P))$.
-  \item \emph{Subcase 3b: $a + \nu(A) \ge 1$.} Let $v$ be the descending prefix of $\{a\} \cup A$ reaching $1$, with last item $i$. Since $S$ contains a pair, $a > (1+e)/2 = 7/12$, so $|v| \in \{3,4\}$ (as $a + 3e > 1$). By the proof of Proposition~\ref{prop:mid-stop}(a), the neighbor $w$ of $v$ through $i$ contains $P$, and $D' := S \setminus w$ has $\nu(D') < 1$. Set $I := A \cap w$. Every minimal bundle in $S - a$ uses at most one item of $w$ (worth $\le a$) and the rest in $D' - a$, totaling $\le \nu(D') < 1$; hence $\nu(S - a) < 1$ and $\nu(S) - 1 < \min(a, \nu(P) + \nu(I))$.
+Call an item \emph{active} if it belongs to some minimal bundle in $S$. Pick a smallest active item $y_0 \neq a$ and a minimal bundle $u \subseteq S$ containing $y_0$; $u$ must be larger because nonpartners in larger bundles are strictly smaller than every partner. For each $j \in u - a$, take a neighbor $w_j$ of $u$ through $j$. We claim every minimal bundle in $S$ meets $w_j$ \emph{exactly once}: at most once by Lemma~\ref{lem:half-stop}(3); a larger bundle missing $w_j$ would survive exploding $uw_j$ while sharing the two items $v - i$ with $u$, contradicting Lemma~\ref{lem:half-stop}(3); and a pair $az$ missing $w_j$ would survive and force a two-step cover of value $< 2 + j + z + 1 < 4$ (as $j < 1 - a$ and $z \le a$).
 
-  If $I = \{i\}$, pack the pairs $ab$ ($b \in P$) up to weight $b$ each, and then put remaining needed weight (at most $i$) on $v$, stopping at $\nu(S) - 1 < a$. If $I$ contains some $j \neq i$, the exact same replacement test $\nu(v - k + j) < 1$ as in Case 2 forces $k > 1/3$ and $v = aki$. Then for every $j \in I$, $a + k + j > 7/12 + 1/3 + 1/6 > 1$, so every $akj$ is a minimal triple (since $k, j \in A$ are nonpartners of $a$). Furthermore, $\nu(\{a\} \cup (A - k)) < 1$ (any minimal bundle there uses at most one item of $I$, worth $\le k$, plus items in $D' - k$, totaling $\le \nu(D') < 1$), so $\nu(S) - 1 < \nu(P) + \min(k, \nu(I))$. Pack the pairs $ab$ ($b \in P$) first, and then pack the triples $akj$ ($j \in I$) up to weight $j$ each with total at most $k$, stopping at $\nu(S) - 1 < a$. All item loads fit their capacities. \qedhere
-\end{itemize}
+Let $I$ consist of $y_0$ together with all active items outside $u$. For any active $t \notin u$, replacing $y_0$ by $t \ge y_0$ in $u$ still reaches value $1$, so some minimal subset of $(u - y_0) \cup \{t\}$ must meet $w_{y_0}$, which is possible only at $t$. Thus the active items in $w_{y_0}$ are precisely $I$, and every minimal bundle in $S$ consists of a unique $t \in I$ together with a subset of $u - y_0$.
+
+For each $j \in u - y_0$, if some minimal bundle using $t \in I$ omits $j$, then \emph{every} minimal bundle using $t$ omits $j$ (vacuous for $j = a$; for $j \neq a$, that bundle must meet $w_j$ at $t$ since $w_j \cap u = \{j\}$, and no bundle takes both $t$ and $j$ from $w_j$). Moreover, replacing $t$ by any $t' \in I$ with $t' \ge t$ still reaches $1$ and yields a minimal bundle omitting $j$ that must contain $t'$. Thus the elements of $I$ whose bundles omit $j$ form an initial segment $I_j \subseteq I$ in descending order of $I$ (with $I_a = \varnothing$). Removing $I$, or removing $I_j \cup \{j\}$, leaves no minimal bundle in $S$, so $x < \nu(I)$ and $x < \nu(I_j) + j$. Choose one minimal bundle $B_t \subseteq S$ per $t \in I$, and pack $B_t$ in descending order of $t \in I$, assigning up to weight $t$ each until total weight reaches $x$. Every $t \in I$ has load $\le t \le c_t$, and every $j \in u - y_0$ has load $\max(0, x - \nu(I_j)) \le j \le c_j$. This proves~\eqref{eq:local}.
 \end{proof}
 
 % ============================================================================
-\section{Configuration accounting and exact algebraic bound}\label{sec:accounting}
+\section{Configuration accounting and proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:radical}}\label{sec:accounting}
 % ============================================================================
 
-\subsection{Proof of Theorem~\ref{thm:main}}
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:radical}]
+For each retained thin configuration $C'$ in~\eqref{eq:thin-clp}, denote its residual sets at the respective stops by $S_g := C' \setminus W_g$, $S_h := C' \setminus W_h$, $S_t := C' \setminus W_t$ ($t \in T_{\mathrm{sched}}$), with $S_\ell := S_0$ and $S_f := S_{1/6}$. Count the total receipt of $C'$ as the sum of the active prices paid on its covered items $C' \cap W_f$ (each charged at its first appearance in $W$) plus $6V(S_f)$ (since $13B = 6$). We show that every retained configuration earns total receipt at least $13$.
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-For each retained thin configuration $C'$ in~\eqref{eq:thin-clp}, define its residual sets at the three stops by $S_j := C' \setminus W_j$ ($j = 0, 1, 2$), and put $S := S_2$. Count the total receipt of $C'$ as the sum of the active prices paid on its covered items $C' \cap W_2$ (each charged at the phase it entered $W$) plus $6V(S)$ (since $13B = 6$). We show that every retained configuration earns total receipt at least $13$.
+First observe a reusable triangle-split rule: if a triangle $K = \{x, y, z\}$ ($x \ge y \ge z$) is present at any stop $W_{\mathrm{stop}}$ before $W_f$, then the items of $K$ covered after $W_{\mathrm{stop}}$ (each paid at rate $\ge 6$) together with a terminal packing inside $K \setminus W_f$ earn at least $6(y + z)$ (and in fact at least $6$ times the sum of the two smallest items of $K$): count two covered items if $|K \cap W_f| \ge 2$, one covered item plus the smaller item of the surviving pair if $|K \cap W_f| = 1$, or the triangle-and-pair split of Proposition~\ref{prop:local} (Case~1) if $K \cap W_f = \varnothing$.
 
-\emph{Case A: $S_0$ contains a complete four-set.}
-Let $K$ be the four items of a complete four-set in $S_0$.
+\emph{Case A: $S_g$ contains a complete four-set $K$.}
 \begin{itemize}
-  \item \emph{At least one item of $K$ is covered in phase $1$ or $2$.} We count three of the four values of $K$ at rate $6$ (since $l(u), f(u) \ge 6u$): if $3$ or $4$ items of $K$ are covered, count any $3$ covered items; if $2$ items of $K$ are covered, pack the surviving pair at its smaller value (contributing $6$ times that value); if $1$ item of $K$ is covered, apply the Case 1 triangle-and-pair split of Proposition~\ref{prop:local} to the surviving triangle (earning $6$ times the sum of its two smaller values). In every subcase we earn at least $6V$ for some three items of $K$, which exceeds $13$ by Proposition~\ref{prop:first-stop}(a).
-  \item \emph{All four items of $K$ survive to $G_*$.} By Lemma~\ref{lem:term-vals}(2),(4), any two items of $K$ sum to $> 4/3$, so at most one item of $K$ can be nonunit (all others exceed $2/3$ and are unit), and every item of $K$ has capacity $> 1/3$. Index the four triangles inside $K$ by the single item they omit. Assign weight $7/9$ to the triangle omitting the possibly nonunit item, and weight $1/9$ to each of the other three triangles. The item loads are directly $3(1/9) = 1/3$ on the possibly nonunit item and $7/9 + 2(1/9) = 1$ on each of the three unit items, so this is a feasible terminal packing on $K$. Its packing value is $2(7/9 + 3/9) = 20/9$, yielding terminal receipt
-  \[
-    6V(S) \ge 6 \cdot \frac{20}{9} = \frac{40}{3} > 13.
-  \]
+  \item \emph{All four items of $K$ survive to $G_*$.} By Lemma~\ref{lem:term-vals}(2),(4), at most one item of $K$ is nonunit (all others are unit) and every item has capacity $> 1/3$. Assigning weight $7/9$ to the triangle omitting the possibly nonunit item and weight $1/9$ to each of the other three triangles gives loads $(1, 1, 1, 1/3)$ and packing value $20/9$, earning $6 \cdot \frac{20}{9} = \frac{40}{3} > 13$.
+  \item \emph{At least one item of $K$ is covered after $W_g$.} Counting $3$ covered items directly (if $|K \cap W_f| \ge 3$), $2$ covered items plus the surviving pair at its smaller value (if $|K \cap W_f| = 2$), or $1$ covered item plus the triangle-split on the remaining three items (if $|K \cap W_f| = 1$) earns at least $6V$ for some three items of $K$, exceeding $13$ by Proposition~\ref{prop:first-stop}(a).
 \end{itemize}
 
-\emph{Case B: $S_0$ contains no complete four-set.}
-Then $S \subseteq S_0$ contains no complete four-set, so Proposition~\ref{prop:local} gives $V(S) \ge \nu(S) - 1$. Since every covered item pays at least $6u$, the base receipt is at least
+\emph{Case B: $S_g$ contains no complete four-set.}
+Then $S_f \subseteq S_g$ contains no complete four-set, so Proposition~\ref{prop:local} gives $V(S_f) \ge \nu(S_f) - 1$. Since every phase price is at least $6u$, the base receipt is at least
 \[
-  6(\nu(C') - 1) \ge 6(R - 1) = 6(2 + d) = 13 - \delta.
+  6\bigl(\nu(C') - 1\bigr) \ge 6(R - 1) = 6(2 + d) = 13 - \delta,
 \]
-It therefore suffices to find at least $\delta$ in \emph{excess} over $6u$ across the first two phases (or else beat $13$ directly). Call an item paid in phase $0$ \emph{capped} if $g(u) = H$, i.e., $u \ge a_0 = 1 - d/12$. Each capped item has excess $H - 6u \ge H - 6$. Each uncapped phase-$0$ item has excess $\min((s-6)u, \delta) = (s-6)\min(u, d)$ (using $(s-6)d = \delta$), which is at least $\min(u, d)/2$ and at least $\delta u$. Each phase-$1$ item has excess $l(u) - 6u = \min(u/2, u/5 + 3d/10)$, which is at least $(1/5 + 3d/10)u$ and at least $\min(u, d)/2$. For summing truncated values we use the subadditivity $\sum_i \min(u_i, d) \ge \min(\sum_i u_i, d)$.
+so it suffices either to collect at least $\delta$ in \emph{excess} over $6u$, or to reach $13$ directly. Call a covered item in $C' \cap W_g$ a \emph{discounted first payment} if its value lies in $[u_0, u_2]$, and a \emph{first cap} if $g(u) = H$ (i.e., $u \ge 1 - L/6 > u_2$). Note that discounted first payments and first caps are disjoint:
 \begin{itemize}
-  \item \emph{Row 0 (no capped items).} If $S_0$ contains a triangle, then $\nu(S_0) < 3$ by Proposition~\ref{prop:first-stop}(b), so more than $R - 3 = d$ value was paid in phase $0$. The uncapped excess is at least $(s-6)\min(\sum u_i, d) = (s-6)d = \delta$. If $S_0$ has no triangle, neither does $S_1 \subseteq S_0$, so $\nu(S_1) < 2$ by Proposition~\ref{prop:mid-stop}(a). Thus more than $R - 2 = 1 + d$ value was paid in phases $0$ and $1$ combined, at per-unit excess rate at least $\min(\delta, 1/5 + 3d/10)$, yielding excess $> (1+d)\min(\delta, 1/5 + 3d/10) > \delta$.
-  \item \emph{Two or more capped items.} Their excess alone is at least $2(H - 6) > \delta$.
-  \item \emph{One capped item and no triangle in $S_1$.} By Proposition~\ref{prop:mid-stop}(a), $\nu(S_1) < 2$. Since the single capped item has value $< 1$, the remaining items paid in phases $0$ and $1$ have total value $> R - 2 - 1 = d$, each giving excess $\ge \min(u, d)/2$. Total excess is therefore at least $(H - 6) + d/2 = \delta$.
-  \item \emph{One capped item and a triangle in $S_1$.} Count the capped item at price $H$ and count two values of the surviving triangle in $S_1$ at rate $6$: if $2$ or $3$ triangle items are covered in phase $2$, count two covered values; if $1$ is covered, add the smaller value of the surviving pair; if $0$ are covered, use the triangle-and-pair split of Proposition~\ref{prop:local} to count the two smaller values. In every case the receipt is at least $H + 6V > 13$ by Proposition~\ref{prop:mid-stop}(c).
+  \item A discounted first payment has excess at least $\delta - \gamma > L$ and price at least $6u_0 + \delta$.
+  \item A first cap has excess $H - 6u \ge H - 6 = \delta - L > \gamma$.
+  \item An uncapped, undiscounted $g$-item has excess $(\delta/d)\min(u, d)$.
+  \item An $h$-item has excess $(L/d)\min(u, d)$.
+  \item An $\ell$-item ($t = 0$) has excess $\frac{1}{2}u = 3eu$ (and both small-item slopes $\delta/d > L/d > 1/2$).
 \end{itemize}
+We use subadditivity $\sum_i \min(u_i, d) \ge \min(\sum_i u_i, d)$ throughout and split into four exhaustive subcases.
+
+\emph{Subcase B1: At least one discounted first payment $u_* \in C' \cap W_g$.}
+Its excess is at least $\delta - \gamma$, so we need only $\gamma$ additional excess (or a direct receipt $\ge 13$). If another item in $C' \cap W_g$ is also discounted or capped, its excess is at least $\min(\delta - \gamma, H - 6) > \gamma$ and we are done.
+\begin{itemize}
+  \item If $S_g$ has no triangle, then neither does $S_\ell \subseteq S_g$, so $\nu(S_\ell) < 2$ by Proposition~\ref{prop:mid-stop}(a). Since $u_* \le u_2$, the other items covered through $W_\ell$ total more than $3 + d - 2 - u_2 = 1 + d - u_2$ in value. Any $g$- or $h$-item among them of value $\ge d$ supplies at least $L > \gamma$; otherwise all of them have per-unit excess at least $1/2$, supplying more than $\frac{1}{2}(1 + d - u_2) > \gamma$.
+  \item If $S_g$ contains a triangle $K$, then every item of $K$ exceeds $1/5$ by Proposition~\ref{prop:first-stop}(d). If some $x \in K$ is covered by the end of phase $p_\tau$, then $x \notin W_g$ (so $x \neq u_*$) and its price is at least $13x/(2+\tau)$ (as $h(u) \ge Hu > 13u/(2+\tau)$ for $u \le 1$ and $d < \tau$), adding excess $> (13/(2+\tau) - 6)/5 > \gamma$. Otherwise $K$ survives intact to $W_\tau$, so every two items of $K$ sum to $> 1 + 2\tau$ by Proposition~\ref{prop:mid-stop}(c). Applying the triangle-split rule to $K$ together with $g(u_*) \ge 6u_0 + \delta$ yields direct receipt $> 6u_0 + \delta + 6(1 + 2\tau) > 13$.
+\end{itemize}
+
+Henceforth assume no discounted first payment occurs in $C' \cap W_g$.
+
+\emph{Subcase B2: Zero first caps.}
+If $\nu(S_g) < 3$, then the uncapped $g$-items total more than $d$, supplying excess $(\delta/d)\min(\sum u_i, d) = \delta$. Otherwise $\nu(S_g) \ge 3$; by Proposition~\ref{prop:first-stop}(b)--(c), $S_g$ is triangle-free and every item in $S_g$ is strictly below $7/8$. Thus $\nu(S_\ell) < 2$, so total value covered through $W_\ell$ exceeds $1 + d$. Any $g$-item $\ge d$ gives $\delta$; two or more $h$-items $\ge d$ give $2L > \delta$; zero $g$- and $h$-items $\ge d$ give $> \frac{1}{2}(1 + d) > \delta$; and exactly one $h$-item $\ge d$ (which lies in $S_g$, hence $< 7/8$) plus the remaining items through $W_\ell$ give $> L + \frac{1}{2}(1 + d - 7/8) > \delta$.
+
+\emph{Subcase B3: Exactly one first cap $c_1 \in C' \cap W_g$.}
+If $S_h$ contains a triangle $K$, then $c_1 \notin K$ (as $W_g \subseteq W_h$), so counting $c_1$ at price $H$ plus the triangle-split rule on $K$ yields direct receipt $\ge H + 6V > 13$ by Proposition~\ref{prop:second-stop}(a). Otherwise $S_h$ is triangle-free. Suppose for a contradiction that all items covered through $W_\ell$ other than $c_1$ contribute total excess $< L$. Then none of those other $g$- or $h$-items can have value $\ge d$, their combined value is $< d$ (by slope $\ge L/d$), and all other items through $W_\ell$ have combined value $< 2L$ (by slope $\ge 1/2$). Since $c_1 < 1$, we obtain
+\[
+  \nu(S_h) > (3 + d) - 1 - d = 2,
+  \qquad
+  \nu(S_\ell) > (3 + d) - 1 - 2L = 2 + d - 2L.
+\]
+By Proposition~\ref{prop:mid-stop}(a), the largest item of $S_\ell$ (hence also the largest item of $S_h \supseteq S_\ell$) exceeds $1 + d - 2L > 81/100$, contradicting Proposition~\ref{prop:second-stop}(b) for $S_h$. Therefore the other payments contribute at least $L$, and together with $c_1$'s excess $H - 6 = \delta - L$ the total excess is at least $\delta$.
+
+\emph{Subcase B4: At least two distinct first caps $c_1, c_2 \in C' \cap W_g$.}
+Set aside $c_1, c_2$, which earn $2H$; the remaining shortfall is $13 - 2H = Hd$.
+\begin{itemize}
+  \item If $\nu(S_f) > 1$, then $\nu(S_f) > 1 + 1/6$ by Proposition~\ref{prop:mid-stop}(c), so $6V(S_f) > 6(1/6) = 1 > Hd$ and total receipt exceeds $2H + 1 > 13$.
+  \item Otherwise $\nu(S_f) \le 1$. Let $t \in T_{\mathrm{sched}}$ be the \emph{first} linear stop with $\nu(S_t) \le 1$.
+  \begin{itemize}
+    \item If $t \le d$, then every price active through stop $W_t$ satisfies $\varphi(u) \ge Hu$. Since $c_1, c_2 < 1$ and $\nu(S_t) \le 1$, the items in $(C' \cap W_t) \setminus \{c_1, c_2\}$ have total value $> (3 + d) - 2 - 1 = d$ and earn $> Hd$.
+    \item If $t > d$, let $t' \in T_{\mathrm{sched}}$ be the immediate predecessor of $t$ in $T_{\mathrm{sched}}$ (so $t' \ge d$, since $d \in T_{\mathrm{sched}}$). By minimality of $t$, $\nu(S_{t'}) > 1$, whence $\nu(S_{t'}) > 1 + t'$ by Proposition~\ref{prop:mid-stop}(c). Put $r := \nu(S_{t'}) - 1 > t'$. If $r \ge 1/6$, then $r \ge t$ since $t \le 1/6$; if $r < 1/6$, then $r \in T_{\mathrm{sched}}$ by definition of the finite schedule, so consecutiveness of $t' < t$ again forces $r \ge t$. Thus $\nu(S_{t'}) \ge 1 + t$ while $\nu(S_t) \le 1$. Every item in $S_{t'} \setminus S_t = C' \cap (W_t \setminus W_{t'})$ is disjoint from $\{c_1, c_2\} \subseteq W_g \subseteq W_{t'}$ and is paid at rate $13/(2+t)$ during phase $p_t$. Hence this phase alone pays at least
+    \[
+      \frac{13}{2+t}\,\nu(S_{t'} \setminus S_t) \ge \frac{13t}{2+t} \ge \frac{13d}{2+d} = Hd,
+    \]
+    since $x \mapsto x/(2+x)$ is strictly increasing on $x \ge 0$.
+  \end{itemize}
+\end{itemize}
+In every subcase, configuration $C'$ earns total receipt at least $13$.
 
 \emph{Closing the global bound.}
-Every retained configuration $C'$ chooses a single feasible terminal packing on $S \subseteq C'$ whose objective multiplied by $6$ plus its covered-item prices is at least $13$. Multiply each configuration's local packing by $x_{C'}$ and sum over all retained configurations. Because each local packing respects the terminal capacities $c_i$ of $G_*$ and $\sum_{C' \ni i} x_{C'} \le 1$, the combined packing has load at most $c_i$ at every item $i$ and is therefore feasible for $G_*$. By Theorem~\ref{thm:packing}, its total value is at most $\eta(G_*)/B$, so total terminal receipts (scaled by $6$) are at most $6\,\eta(G_*)/B = 13\,\eta(G_*)$. Meanwhile, each covered item $i \in W_2$ has total configuration load $\sum_{C' \ni i} x_{C'} \le 1$ and was paid at most once, so total covered-item receipts are at most $13N$. Summing $13 x_{C'}$ over~\eqref{eq:thin-clp} gives
+Each retained configuration $C'$ chooses one feasible terminal packing on $S_f \subseteq C'$ whose objective scaled by $6$ plus its covered-item prices is at least $13$. Multiply each configuration's local packing by $x_{C'}$ and sum over all retained configurations in~\eqref{eq:thin-clp}. Because each local packing respects the capacities $c_i$ of $G_*$ and $\sum_{C' \ni i} x_{C'} \le 1$, the combined packing is feasible for $G_*$. By Theorem~\ref{thm:packing}, its total value is at most $\eta(G_*)/B$, so total terminal receipts scaled by $6$ are at most $6\,\eta(G_*)/B = 13\,\eta(G_*)$. Each covered item $i \in W_f$ has total load $\le 1$ and was paid at most once, so total covered-item receipts are at most $13N$. Summing $13x_{C'}$ over~\eqref{eq:thin-clp} gives
 \[
   13D \le 13N + 13\eta(G_*), \qquad\text{whence}\qquad \eta(G_0) \ge |F| + N + \eta(G_*) \ge |F| + D = |Q|.
 \]
-Since $Q \subseteq P$ was arbitrary, Proposition~\ref{prop:topo}(1) yields an independent transversal of $G$, giving an integral allocation of scaled value at least $1$ to every player. Undoing the scaling proves $T^* \le \frac{319}{102}\,\OPT$.
+Since $Q \subseteq P$ was arbitrary, Proposition~\ref{prop:topo}(1) yields an independent transversal of $G$ and hence an integral allocation of scaled value $\ge 1$ per player. Undoing the scaling proves Theorem~\ref{thm:main}, and Corollary~\ref{cor:radical} follows immediately from $3 + \frac{5\sqrt{205}-41}{246} < \frac{3124346}{1000000} < \frac{25}{8} < \frac{319}{102}$.
 \end{proof}
 
 \begin{remark}\label{rem:k4-unit}
 In Case~A above, a complete four-set $K$ surviving to $G_*$ actually cannot contain any nonunit item at all: if a larger vertex $v$ (necessarily a triple with items in $(1/3,2/3)$ by Lemma~\ref{lem:term-vals}(4)) met $K$ at $x$, then either $v$ is adjacent to a family pair (exploding it and finishing the remaining triangle costs $< 3/2 + 3 + 2 = 3/B$) or exploding $v$ through an item of $v - x$ yields a neighbor missing $x$ that hits at most one other item of $K$ (leaving a surviving triangle costing $< 3/2 + 1 + 2 + 2 = 3/B$ in three steps, or leaving the whole four-set costing $< 3/2 + 1 + 3 + 3 < 4/B$ in four steps). The direct weights $(7/9, 1/9, 1/9, 1/9)$ close Case~A without needing this extra exclusion.
 \end{remark}
-
-\subsection{Proof of Corollary~\ref{cor:radical}}\label{sec:radical}
-
-\begin{proof}[Proof of Corollary~\ref{cor:radical}]
-Keep $d$ as a real parameter on the interval $d_* \le d \le 13/102$ while maintaining the coupled definitions
-\[
-  R = 3 + d, \qquad s = \frac{1}{d}, \qquad \delta = 1 - 6d, \qquad H = 7 - \frac{13}{2}d, \qquad h = \frac{3}{10}d, \qquad a_0 = 1 - \frac{d}{12},
-\]
-with $L = 31/5$ and $B = 6/13$ unchanged.
-
-First, we preserve the four coupled algebraic identities symbolically for every $d > 0$:
-\begin{equation}\label{eq:coupled}
-  sd = 1, \qquad
-  (s - 6)d = \delta, \qquad
-  H - 6 + \frac{d}{2} = \delta, \qquad
-  6(2 + d) = 13 - \delta.
-\end{equation}
-Because these identities hold pointwise for every $d \in [d_*, 13/102]$ (and would fail if decoupled interval endpoints were substituted independently), the base receipt formula $6(R-1) = 13 - \delta$, the Row~$0$ triangle excess $(s-6)d = \delta$, and the one-cap triangle-free excess $(H-6) + d/2 = \delta$ hold identically throughout $[d_*, 13/102]$.
-
-Second, for the critical three-step inequality~\eqref{eq:sharp-3step} in Proposition~\ref{prop:first-stop}(b), direct algebraic simplification gives the exact identity
-\begin{equation}\label{eq:barrier-quad}
-  39 - \Bigl(4H + 6 + \delta + \frac{s-6}{8} + s\Bigr)
-  = \frac{256d^2 + 38d - 9}{8d}.
-\end{equation}
-For $d > 0$, the quadratic $256d^2 + 38d - 9$ is strictly increasing and has unique positive root
-\[
-  d_* = \frac{\sqrt{2665} - 19}{256} \in \Bigl(\frac{127436085924}{10^{12}},\, \frac{127436085925}{10^{12}}\Bigr).
-\]
-Hence the right-hand side of~\eqref{eq:barrier-quad} is nonnegative for every $d \in [d_*, 13/102]$ (equaling $0$ at $d = d_*$ and $16/(8\cdot 13\cdot 102) = 1/663$ at $d = 13/102$). Because an affordable three-explosion batch is forbidden even at \emph{equality} (cost $\le 39$), the bound~\eqref{eq:sharp-3step} remains valid down to $d = d_*$.
-
-Third, every remaining numerical inequality in Sections~\ref{sec:reduction}, \ref{sec:stops}, and~\ref{sec:accounting} is strictly satisfied across the wider rational interval $[d_{\mathrm{lo}}, d_{\mathrm{hi}}] := [637/5000, 13/102]$ containing $d_*$: replacing each cost term by its upper endpoint (at $d_{\mathrm{lo}}$ for $s, \delta, H$ and at $d_{\mathrm{hi}}$ for $h$ and $1 - a_0 = d/12$) and each receipt term by its lower endpoint (at $d_{\mathrm{hi}}$ for $H$ and $\delta$, and at $d_{\mathrm{lo}}$ for $d$ and $1+d$) preserves every strict comparison, as certified in exact rational arithmetic by \texttt{verify\_santaclaus.py}. (Sections~\ref{sec:batches}, \ref{sec:rank}, and~\ref{sec:local} depend only on $B = 6/13$ and are completely independent of $d$.)
-\end{proof}
 
 % ============================================================================
 \section{Self-contained chain-homology proofs of the topological tools}\label{sec:homology}
@@ -975,33 +1039,88 @@ Dividing by $\|g\|^2 > 0$ gives $\sum_v p_v \le j \max_u (Kp)_u$ for all $p > 0$
 \end{proof}
 
 % ============================================================================
-\section{Sharpness, barriers, and open problems}\label{sec:barriers}
+\section{Formal verification in Lean 4, barriers, and open problems}\label{sec:barriers}
 % ============================================================================
 
-We conclude by recording the exact numerical barriers that govern the constants $B = 6/13$ and $d_* = (\sqrt{2665}-19)/256$ within the present proof architecture, and highlight directions for further progress.
+\subsection{Complete end-to-end formalization in Lean 4}\label{sec:lean}
 
-\subsection{Terminal rate and the Fano-plane numerical obstruction}
+The entire proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:radical}---from the bare definitions of restricted max-min fair allocation and configuration-LP feasibility through augmented simplicial chain homology, the three topological propositions, dynamic-capacity $B=6/13$ packing, nested-set local packing, multi-phase elevated-and-linear pricing, and final rescaling---is machine-checked end-to-end in Lean~4.36.0 with Mathlib (\texttt{rev v4.36.0}), totaling $10{,}306$ lines across $11$ source files (Table~\ref{tab:lean}).
 
-In the incidence accounting of Section~\ref{sec:rank}, the isolated unit root with four triangles of weight $1/4$ achieves equality $4(C - \frac{3}{2}\cdot\frac{1}{4}) = 9/2 = 3C$. Raising the terminal rate $b$ above $6/13$ encounters a sharper discontinuity at \emph{three} triangles of weight $1/3$.
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Structure of the pure-kernel Lean~4.36.0 formalization (\texttt{lean4/}, $10{,}306$ lines total).}\label{tab:lean}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Contents \\
+\midrule
+\texttt{Defs.lean} & 113 & \texttt{Instance}, \texttt{CLPFeasible}, \texttt{HasAllocation}, \texttt{Bundle}, \texttt{allocationGraph} \\
+\texttt{Topology.lean} & 1{,}195 & Augmented simplicial chain homology $\widetilde{C}_k(I(H);\RR)$, $\eta$, Prop.~\ref{prop:topo}(1)--(3) \\
+\texttt{Prices.lean} & 1{,}202 & Fat/thin reductions, generic \texttt{State}/\texttt{StoppedState}, \texttt{phase}, Lem.~\ref{lem:elem} \\
+\texttt{Stops.lean} & 1{,}333 & Half-value stop invariants (Lem.~\ref{lem:half-stop}), terminal values (Lem.~\ref{lem:term-vals}) \\
+\texttt{Batches.lean} & 975 & Dynamic capacities, extreme packings, batch loss, spoke bounds (Sec.~\ref{sec:batches}) \\
+\texttt{Rank.lean} & 2{,}219 & ABM Gram masses, Hall/rank tree assignment, root accounting, Thm.~\ref{thm:packing} \\
+\texttt{LocalPacking.lean} & 690 & Tighter triangle-free bound (Prop.~\ref{prop:mid-stop}(a)), nested-set local packing (Prop.~\ref{prop:local}) \\
+\texttt{PricingV3.lean} & 1{,}789 & $\QQ(\sqrt{205})$ params, $g$ with discount, $h$, schedule $p_t$, Props.~\ref{prop:first-stop}--\ref{prop:mid-stop} \\
+\texttt{MainTheorem.lean} & 737 & Receipts (Sec.~\ref{sec:accounting}), weighted LP sum, rescaling, Thm.~\ref{thm:main} \& Cor.~\ref{cor:radical} \\
+\texttt{Verify.lean}, root & 53 & Standalone polymorphic signature checks and \texttt{\#print axioms} audit \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Specifically, for a candidate terminal rate $b$, the two-step bound on two intersecting triangles requires their weight sum to be strictly below $5 - 2/b$ whenever no two-explosion batch pays. At $b = 6/13$ we have $5 - 2/b = 2/3$, so equality $1/3 + 1/3 = 2/3$ is already forbidden by a paying batch. For any $b > 6/13$, however, $5 - 2/b > 2/3$, permitting a tight isolated unit root incident to three triangles of weight $1/3$ with zero pair load and zero larger-column load. At such a root, the three equal transfers cancel the $3C$ target with nothing left to absorb the positive ABM triangle deficit.
+The public entry points in \texttt{SantaClausGap.MainTheorem} (re-verified in the standalone \texttt{SantaClausGap/Verify.lean}) use only the elementary definitions of \texttt{Defs.lean} and standard Mathlib types:
+\begin{itemize}\raggedright
+  \item \texttt{santa\_claus\_clp\_gap\_radical}:\\
+    \texttt{CLPFeasible inst T -> HasAllocation inst (T / (3 + (5 * Real.sqrt 205 - 41) / 246))}
+  \item \texttt{santa\_claus\_clp\_gap\_decimal}:\\
+    \texttt{CLPFeasible inst T -> HasAllocation inst (T / (3124346 / 1000000))}
+  \item \texttt{santa\_claus\_clp\_gap\_25\_8}:\\
+    \texttt{CLPFeasible inst T -> HasAllocation inst (8 / 25 * T)}
+  \item \texttt{santa\_claus\_clp\_gap\_319\_102}:\\
+    \texttt{CLPFeasible inst T -> HasAllocation inst (102 / 319 * T)}
+  \item \texttt{santa\_claus\_clp\_gap\_R\_bounds}:\\
+    \texttt{3124345956570 / 10\^{}12 < 3 + (5 * Real.sqrt 205 - 41) / 246 < 3124345956571 / 10\^{}12}
+\end{itemize}
+The verification script \texttt{lean4/verify\_lean.sh} performs four automated checks: (1)~a zero-match scan forbidding \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, \texttt{csimp}, \texttt{lcProof}, \texttt{opaque}, \texttt{partial}, and \texttt{set\_option}; (2)~a cold rebuild of \texttt{SantaClausGap} with zero warnings; (3)~\texttt{lake env lean SantaClausGap/Verify.lean}, confirming that all five exported theorems depend exclusively on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}; and (4)~independent kernel replay via \texttt{lake env leanchecker SantaClausGap.MainTheorem}.
 
-This obstruction persists even globally across incidence data: take the seven translates of the Fano difference set $\{0, 1, 3\} \pmod 7$ on seven unit items, each assigned triangle weight $1/3$. Every item has three incidences (load $1$), every two columns intersect in a single item, and their incidence Gram matrix is $2I + \one\one^\top \succ 0$, so the seven tight columns are linearly independent. At $b = 6/13$, the two-step cost is $b(5 - 2/3) = 2$ (already paying), whereas at $b = 7/15$ or $b = 15/32$ the same two-step costs are $91/45 > 2$ and $65/32 > 2$, respectively. Longer multi-triangle batches do not automatically break this barrier without an additional guarantee on the actual explosion count (as six nonadjacent spokes available at the start need not force six distinct explosions when neighbors cover multiple outer items). We emphasize that this Fano construction tests the pairwise batch estimates and does not assert a stopped-graph realization or an integrality-gap lower bound.
+\subsection{Pricing sharpness, sensitivity, and the Case~I wall at \texorpdfstring{$B = 6/13$}{B = 6/13}}
 
-\subsection{Sharpness of the pricing envelope at \texorpdfstring{$B = 6/13$}{B = 6/13}}
+With $B = 6/13$ fixed, the binding expression has moved from the nine-item Case~II bound of versions~1--2 to Case~I with a surviving triangle, where~\eqref{eq:case1-wall} reaches equality $5H + s(1+L/3) = 39$. This peak is sharp as a numerical union calculation: set $a = b = c = 1 - L/6$ (outside the discount band $[u_0, u_2]$), take $v$ consisting of $a$ and two items of value $i = 1 - a - \varepsilon$, take $w$ consisting of one of these $i$-items and nine private items of value $(1-\varepsilon)/9$, and take two triangle neighbors with distinct private items of value $a$. For sufficiently small $\varepsilon > 0$ every bundle is minimal and the total union price is $5H + s(2i + 1 - \varepsilon) = 39 - 3s\varepsilon$, which strictly exceeds $39$ for any smaller positive $d$ at fixed $B = 6/13$.
 
-With $B = 6/13$ fixed, the Row $0$ triangle estimate (three near-unit items with phase-$0$ value approaching $d$ from above) and the one-cap triangle-free estimate (one near-unit cap plus phase-$1$ value approaching $d$) bind at
+If one could raise the terminal rate $B = 1/(2+e)$ above $6/13$ while preserving both terminal packing facts at the corresponding final stop, the pricing constraints without a discount would reduce the required rate for strict improvement past $3 + d$ from the old three-phase threshold to the curve
 \[
-  sd = 1, \qquad H + 6 + \frac{13}{2}d = 13, \qquad \delta \ge 1 - 6d.
+  e = \frac{5 + 2d - 8/(2+d)}{4/(2+d) - 1 + 1/d}, \qquad B = \frac{1}{2 + e},
 \]
-Setting $s, H, \delta$ to these minimal values simultaneously minimizes the upper bound~\eqref{eq:sharp-3step}, reducing its validity to the exact quadratic condition $256d^2 + 38d - 9 \ge 0$ of~\eqref{eq:barrier-quad}. Moreover, the private-part bound in~\eqref{eq:sharp-3step} is itself sharp as a value calculation: take $j = 1/8$, eight private items each of value $1/8 - \varepsilon$, and $c = 7/8 - \varepsilon$. For sufficiently small $\varepsilon > 0$, the nine-item bundle is minimal, $c + j < 1$, and $4H + g(c) + g(j) + 8g(1/8 - \varepsilon)$ approaches $4H + 6 + \delta + (s-6)/8 + s$ as $\varepsilon \downarrow 0$. Thus $d_* = (\sqrt{2665}-19)/256$ is the exact continuous limit of this three-phase envelope at $B = 6/13$.
+yielding conditional pricing thresholds $B = 1145/2436 \approx 0.47003$ at $3 + 1/10$ (versus $8/17 \approx 0.47059$ previously) and $B = 8590/17671 \approx 0.48611$ at $3 + 1/20$ (versus $229/471 \approx 0.48620$ previously), both checked in exact rational arithmetic in \texttt{verify\_santaclaus.py}. Reaching strictly below $3$, however, requires $B \to 1/2$ in the limit (since $sd \ge 6e$ diverges as $d \downarrow 0$ for fixed $e > 0$), and even at $B = 1/2$ a numerical residual of three near-unit items with one covered at half value and a remaining unit-capacity pair earns $u/2 + w_P < 1$ whenever $w_P \le 1/2$; thus a strict sub-$3$ gap requires additional structural or receipt ideas beyond raising $B$.
+
+\subsection{Multi-triangle incidence tests above \texorpdfstring{$B = 6/13$}{B = 6/13}}
+
+In the incidence accounting of Section~\ref{sec:rank}, raising the terminal rate $b$ above $6/13$ relaxes the pairwise triangle bound $t + u < 5 - 2/b$ past $2/3$, permitting a tight isolated unit root incident to three weight-$1/3$ triangles whose transfers $3(C - \frac{3}{2}\cdot\frac{1}{3}) = 3$ fall short of $3C = 9/2$. Remarkably, however, the global seven-line Fano-plane obstruction noted in earlier versions \emph{does} admit an explicit paying batch even at $B = 1/2$:
+
+\begin{proposition}[Multi-triangle batch tests]\label{prop:multi-tri}
+Under the inherited complete-family restriction and proper-subset capacity bounds of Section~\ref{sec:batches}:
+\begin{enumerate}
+  \item \emph{(Fano packing pays at $B = 1/2$.)} If a terminal packing places weight $1/3$ on each of the seven translates of $\{0,1,3\} \pmod 7$ on seven unit items (with arbitrary additional columns elsewhere), then some legal batch pays even at $B = 1/2$.
+  \item \emph{($15$-point circulant pays at $B = 9/19$.)} On the $15$ translates of $\{0,1,4\} \pmod{15}$ at weight $1/3$ on $15$ unit items (full rank, extreme optimal): extending a two-step five-item union by disjoint pairs gives cover sizes $5, 8, 11$ containing at most $2, 4, 7$ lines respectively, so the single-branch test~\eqref{eq:batch-loss} fails at every $B > 6/13$ for $q \in \{2, 3, 4\}$ (though a fifth internal disjoint-pair step hitting $14$ of the $15$ points covers $12$ lines and yields $14 - 4 = 10$, paying at $B = 1/2$). By instead chaining two disjoint five-item two-triangle unions, the $15$-point packing admits a paying legal batch up to $B = 9/19$.
+  \item \emph{(Sparse linear triple systems pay at $B = 15/32$.)} More generally, whenever a packing contains $m \in \{1,2,3\}$ disjoint five-item sets of unit items---each the union of two triangles of combined weight $\ge 2/3$---whose union contains a distinct extra positive triangle of weight $\ge 1/5$, a legal batch pays at every $B \le 15/32$. In particular, this eliminates a uniform weight-$1/3$ packing on every $3$-regular $3$-uniform linear set system on unit items whose point-line incidence graph has girth at least $12$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch (all arithmetic certified in \texttt{verify\_santaclaus.py})]
+(1) Apply the intersecting two-triangle procedure of Lemma~\ref{lem:pair-tri}(2) to any two Fano lines. Early exits cost $\le 2q$. Otherwise $q \in \{2,3,4\}$ and the cover has capacity $\le 1 + 2q$ while containing at least five Fano points. If it contains $6$ or $7$ Fano points, it fully hits $4$ or $7$ lines (saving $\ge 4/3 > 1$, paying at $1/2$). If it contains exactly $5$ Fano points, the complementary two points form a surviving pair of a Fano line; forcing it adds at most $3$ in capacity and saves all $7$ lines, giving loss $\le 1 + 2q + 3 - 7/3 < 2(q+1)$.
+
+(2) Write $T_i := i + \{0,1,4\} \pmod{15}$. Exhaustive enumeration over all subsets of sizes $5, 8, 11$ confirms the maxima $2, 4, 7$ lines, giving $B(5 - 2/3) = 2$, $B(8 - 4/3) = 40/13$, and $B(11 - 7/3) = 4$ at $B = 6/13$. For $B = 9/19$ ($1/B - 2 = 1/9$), run the intersecting-triangles procedure on $T_0, T_1$: early exits pay, completion in $q \ge 3$ steps has excess over $2q$ at most $1 - 2/3 = 1/3 \le q/9$, and completion in $q = 2$ steps exhausts its capacity bound $5$ on the five unit items $\{0,1,2,4,5\}$ alone (no sixth item can enter the cover). Hence $T_7, T_8$ on $\{7,8,9,11,12\}$ survive intact. Exhaust deletable edges and run the procedure on $T_7, T_8$: an early exit gives total excess $\le 1/3$ over $\ge 3$ steps, while completion covers $T_0, T_1, T_4, T_7, T_8, T_{11}$, giving total excess $\le 2 - 6/3 = 0$.
+
+(3) Set $e' := 1/B - 2 \ge 2/15$ and process the $m$ disjoint pairs of triangles sequentially, exhausting deletable edges between groups. After $r$ two-step completions the cover is exactly their $5r$ unit items, so the next pair survives. Early exits give excess $\le r/3 \le (2r+1)e'$ ($r = 0,1,2$), a completion in $\ge 3$ steps before the final group gives $(r+1)/3 \le (2r+3)e'$ ($r = 0,1$), and finishing all $m$ groups hits the extra triangle for excess $\le m/3 - 1/5 \le 2me'$. In a $3$-regular linear triple system of girth $\ge 12$, taking length-$4$ nonbacktracking paths from a target line through its three points produces three disjoint five-item two-triangle unions covering the target line.
+\end{proof}
 
 \subsection{Open problems}
 
 Three natural questions remain open:
 \begin{enumerate}
-  \item \emph{Breaking the $B = 6/13$ barrier:} Can an analysis of three- or multi-triangle neighborhoods in $G_*$ rule out Fano-like local configurations of weight-$1/3$ triangles, pushing $B$ above $6/13$ and bringing the configuration-LP integrality gap below $3$?
-  \item \emph{Closing the gap toward $2$:} The best known lower bound on the configuration-LP integrality gap for restricted max-min fair allocation remains $2$~\cite{ChanTangWu2018}. Narrowing the interval $[2,\, 3.12744]$ from either side remains a major challenge.
+  \item \emph{Uniform terminal rate above $6/13$:} Proposition~\ref{prop:multi-tri} resolves Fano, $15$-point circulant, and girth-$\ge 12$ uniform packings, leaving open whether a unified batch or potential argument handles arbitrary mixed packings above $B = 6/13$ (for instance crossing $B = 1145/2436$ to push the gap below $3.10$).
+  \item \emph{Closing the gap toward $2$:} The best known lower bound on the configuration-LP integrality gap for restricted max-min fair allocation remains $2$~\cite{ChanTangWu2018}. Narrowing $[2,\, 3.12435]$ from either side---and in particular deciding whether topological methods can break $3$---remains open.
   \item \emph{Constructive algorithms:} As in Haxell--Szab\'{o}~\cite{HaxellSzabo2025}, Boehmer--Huang~\cite{BoehmerHuang2026}, and Correia~\cite{Correia2026gap}, our proof relies on the non-constructive topological transversal theorem (Proposition~\ref{prop:topo}(1)). Turning topological integrality-gap proofs into polynomial-time rounding algorithms achieving ratio below $4$ (beyond the quasi-polynomial $19/5+\varepsilon$ bound of~\cite{Correia2026qptas}) remains wide open.
 \end{enumerate}
 

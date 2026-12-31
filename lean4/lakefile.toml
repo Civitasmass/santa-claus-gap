@@ -1,0 +1,11 @@
+name = "santa_claus_gap"
+version = "0.1.0"
+defaultTargets = ["SantaClausGap"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "SantaClausGap"
